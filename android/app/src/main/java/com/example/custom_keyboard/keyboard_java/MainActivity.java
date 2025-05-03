@@ -112,6 +112,10 @@ public class MainActivity extends FlutterActivity {
                                 case "getKeyboardStats":
                                     result.success(getKeyboardStats());
                                     break;
+                                case "updateKeyboardSettings":
+                                    updateKeyboardSettings(call.arguments());
+                                    result.success(null);
+                                    break;
                                 default:
                                     result.notImplemented();
                                     break;

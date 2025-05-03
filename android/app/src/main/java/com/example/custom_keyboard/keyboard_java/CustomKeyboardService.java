@@ -28,6 +28,7 @@ public class CustomKeyboardService extends InputMethodService implements View.On
     public static final String ACTION_THEME_CHANGED = "com.example.custom_keyboard.keyboard_java.THEME_CHANGED";
     public static final String ACTION_TEMPLATES_CHANGED = "com.example.custom_keyboard.keyboard_java.TEMPLATES_CHANGED";
     public static final String ACTION_TEMPLATE_SELECTED = "com.example.custom_keyboard.keyboard_java.TEMPLATE_SELECTED";
+    public static final String ACTION_SETTINGS_CHANGED = "com.example.custom_keyboard.keyboard_java.SETTINGS_CHANGED";
     private static final int KEYBOARD_LETTERS = 0;
     private static final int KEYBOARD_NUMBERS = 1;
     private static final int KEYBOARD_SYMBOLS = 2;
@@ -44,18 +45,26 @@ public class CustomKeyboardService extends InputMethodService implements View.On
     private String activeTemplateId = "";
     private BroadcastReceiver receiver;
 
+    private boolean autoCorrect = true;
+    private boolean quickPredictionInsert = true;
+    private boolean showNumberRow = false;
+    private boolean accentedCharacters = true;
+    private boolean longPressAccents = false;
+
     @Override
     public void onCreate() {
         super.onCreate();
         preferences = new KeyboardPreferences(this);
         loadTemplates();
         loadActiveTemplateId();
+        loadSettings();
 
         // Register broadcast receiver for theme and template changes
         IntentFilter filter = new IntentFilter();
         filter.addAction(ACTION_THEME_CHANGED);
         filter.addAction(ACTION_TEMPLATES_CHANGED);
         filter.addAction(ACTION_TEMPLATE_SELECTED);
+        filter.addAction(ACTION_SETTINGS_CHANGED);
 
         receiver = new BroadcastReceiver() {
             @Override
@@ -77,6 +86,11 @@ public class CustomKeyboardService extends InputMethodService implements View.On
                         case ACTION_TEMPLATE_SELECTED:
                             // Update active template
                             activeTemplateId = intent.getStringExtra("templateId");
+                            break;
+                        case ACTION_SETTINGS_CHANGED:
+                            // Reload settings and update UI
+                            loadSettings();
+                            updateKeyboardLayout();
                             break;
                     }
                 }
@@ -462,6 +476,35 @@ public class CustomKeyboardService extends InputMethodService implements View.On
         if (button != null) {
             button.setText(isCapsLockOn ? upperCaseText : upperCaseText.toLowerCase());
         }
+    }
+    private void loadSettings() {
+        SharedPreferences prefs = getSharedPreferences("KeyboardPrefs", Context.MODE_PRIVATE);
+        String settingsJson = prefs.getString("keyboardSettings", null);
+
+        if (settingsJson != null) {
+            try {
+                JSONObject json = new JSONObject(settingsJson);
+                autoCorrect = json.optBoolean("autoCorrect", true);
+                quickPredictionInsert = json.optBoolean("quickPredictionInsert", true);
+                showNumberRow = json.optBoolean("showNumberRow", false);
+                accentedCharacters = json.optBoolean("accentedCharacters", true);
+                longPressAccents = json.optBoolean("longPressAccents", false);
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+    private void updateKeyboardLayout() {
+        // Show/hide number row based on settings
+        if (lettersView != null) {
+            View numberRow = lettersView.findViewById(R.id.number_row);
+            if (numberRow != null) {
+                numberRow.setVisibility(showNumberRow ? View.VISIBLE : View.GONE);
+            }
+        }
+
+        // Apply other settings as needed
+        // This will depend on your specific keyboard implementation
     }
 
     // Inner class to represent a template model in Java

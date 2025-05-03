@@ -31,7 +31,7 @@ public class KeyboardPreferences {
     private final SharedPreferences preferences;
     private final Context context;
 
-    public KeyboardPreferences(Context context) {
+    public KeyboardPreferences(CustomKeyboardService context) {
         this.context = context;
         preferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }

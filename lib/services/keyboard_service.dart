@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../models/setting_model.dart';
 import '../models/template_model.dart';
 import '../models/theme_model.dart';
 
@@ -85,6 +86,14 @@ class KeyboardService {
       await _channel.invokeMethod('setActiveTemplate', {'templateId': templateId});
     } on PlatformException catch (e) {
       print("Failed to set active template: ${e.message}");
+    }
+  }
+  // Method to update keyboard settings
+  static Future<void> updateKeyboardSettings(KeyboardSettingsModel settings) async {
+    try {
+      await _channel.invokeMethod('updateKeyboardSettings', settings.toJson());
+    } on PlatformException catch (e) {
+      print("Failed to update keyboard settings: ${e.message}");
     }
   }
 
