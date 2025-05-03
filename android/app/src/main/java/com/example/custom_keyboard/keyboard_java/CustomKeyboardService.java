@@ -5,16 +5,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.graphics.drawable.Drawable;
 import android.inputmethodservice.InputMethodService;
-import android.inputmethodservice.Keyboard;
-import android.inputmethodservice.KeyboardView;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -30,7 +28,14 @@ public class CustomKeyboardService extends InputMethodService implements View.On
     public static final String ACTION_THEME_CHANGED = "com.example.custom_keyboard.keyboard_java.THEME_CHANGED";
     public static final String ACTION_TEMPLATES_CHANGED = "com.example.custom_keyboard.keyboard_java.TEMPLATES_CHANGED";
     public static final String ACTION_TEMPLATE_SELECTED = "com.example.custom_keyboard.keyboard_java.TEMPLATE_SELECTED";
+    private static final int KEYBOARD_LETTERS = 0;
+    private static final int KEYBOARD_NUMBERS = 1;
+    private static final int KEYBOARD_SYMBOLS = 2;
 
+    private int currentKeyboardLayout = KEYBOARD_LETTERS;
+    private View lettersView;
+    private View numbersView;
+    private View symbolsView;
     private View keyboardView;
     private boolean isCapsLockOn = false;
     private boolean isSymbolsShown = false;
@@ -91,16 +96,144 @@ public class CustomKeyboardService extends InputMethodService implements View.On
 
     @Override
     public View onCreateInputView() {
-        // Inflate the keyboard layout
-        keyboardView = LayoutInflater.from(this).inflate(R.layout.keyboard_layout, null);
+        // Inflate all keyboard layouts
+        lettersView = LayoutInflater.from(this).inflate(R.layout.keyboard_layout, null);
+        numbersView = LayoutInflater.from(this).inflate(R.layout.keyboard_layout_numbers, null);
+        symbolsView = LayoutInflater.from(this).inflate(R.layout.keyboard_layout_symbols, null);
 
-        // Set click listeners for all keys
-        setKeyClickListeners();
+        // Set click listeners for all layouts
+        setLettersKeyClickListeners();
+        setNumbersKeyClickListeners();
+        setSymbolsKeyClickListeners();
 
-        // Apply theme from preferences
-        applyTheme();
+        // Apply theme to all layouts
+        applyThemeToView(lettersView);
+        applyThemeToView(numbersView);
+        applyThemeToView(symbolsView);
+
+        // Set the current view
+        keyboardView = getCurrentKeyboardView();
 
         return keyboardView;
+    }
+
+    private View getCurrentKeyboardView() {
+        switch (currentKeyboardLayout) {
+            case KEYBOARD_NUMBERS:
+                return numbersView;
+            case KEYBOARD_SYMBOLS:
+                return symbolsView;
+            case KEYBOARD_LETTERS:
+            default:
+                return lettersView;
+        }
+    }
+
+    private void switchKeyboardLayout(int layout) {
+        if (currentKeyboardLayout == layout) {
+            return;
+        }
+
+        currentKeyboardLayout = layout;
+        keyboardView = getCurrentKeyboardView();
+        setInputView(keyboardView);
+    }
+
+    // Add these methods to set click listeners for each layout
+    private void setLettersKeyClickListeners() {
+        // Row 1: QWERTYUIOP
+        setButtonClickListener(lettersView, R.id.key_q);
+        setButtonClickListener(lettersView, R.id.key_w);
+        setButtonClickListener(lettersView, R.id.key_e);
+        setButtonClickListener(lettersView, R.id.key_r);
+        setButtonClickListener(lettersView, R.id.key_t);
+        setButtonClickListener(lettersView, R.id.key_y);
+        setButtonClickListener(lettersView, R.id.key_u);
+        setButtonClickListener(lettersView, R.id.key_i);
+        setButtonClickListener(lettersView, R.id.key_o);
+        setButtonClickListener(lettersView, R.id.key_p);
+
+        // Row 2: ASDFGHJKL
+        setButtonClickListener(lettersView, R.id.key_a);
+        setButtonClickListener(lettersView, R.id.key_s);
+        setButtonClickListener(lettersView, R.id.key_d);
+        setButtonClickListener(lettersView, R.id.key_f);
+        setButtonClickListener(lettersView, R.id.key_g);
+        setButtonClickListener(lettersView, R.id.key_h);
+        setButtonClickListener(lettersView, R.id.key_j);
+        setButtonClickListener(lettersView, R.id.key_k);
+        setButtonClickListener(lettersView, R.id.key_l);
+
+        // Row 3: ZXCVBNM + Backspace
+        setButtonClickListener(lettersView, R.id.key_shift);
+        setButtonClickListener(lettersView, R.id.key_z);
+        setButtonClickListener(lettersView, R.id.key_x);
+        setButtonClickListener(lettersView, R.id.key_c);
+        setButtonClickListener(lettersView, R.id.key_v);
+        setButtonClickListener(lettersView, R.id.key_b);
+        setButtonClickListener(lettersView, R.id.key_n);
+        setButtonClickListener(lettersView, R.id.key_m);
+        setButtonClickListener(lettersView, R.id.key_backspace);
+
+        // Row 4: Numbers, Space, Enter, Template
+        setButtonClickListener(lettersView, R.id.key_numbers);
+        setButtonClickListener(lettersView, R.id.key_space);
+        setButtonClickListener(lettersView, R.id.key_enter);
+        setButtonClickListener(lettersView, R.id.key_template);
+    }
+
+    private void setNumbersKeyClickListeners() {
+        // Set listeners for number keys
+        for (int i = 0; i <= 9; i++) {
+            int resId = getResources().getIdentifier("key_" + i, "id", getPackageName());
+            setButtonClickListener(numbersView, resId);
+        }
+
+        // Set listeners for symbol keys in the numbers layout
+        setButtonClickListener(numbersView, R.id.key_at);
+        setButtonClickListener(numbersView, R.id.key_hash);
+        // ... add all other symbol keys
+
+        // Add listener for the ABC key
+        Button abcButton = numbersView.findViewById(R.id.key_abc);
+        if (abcButton != null) {
+            abcButton.setOnClickListener(v -> switchKeyboardLayout(KEYBOARD_LETTERS));
+        }
+
+        // Add listener for the symbols key
+        Button symbolsButton = numbersView.findViewById(R.id.key_symbols);
+        if (symbolsButton != null) {
+            symbolsButton.setOnClickListener(v -> switchKeyboardLayout(KEYBOARD_SYMBOLS));
+        }
+
+        // Add listeners for space, backspace, enter
+        setButtonClickListener(numbersView, R.id.key_space_num);
+        setButtonClickListener(numbersView, R.id.key_backspace_num);
+        setButtonClickListener(numbersView, R.id.key_enter_num);
+    }
+
+    private void setSymbolsKeyClickListeners() {
+        // Set listeners for symbol keys
+        setButtonClickListener(symbolsView, R.id.key_tilde);
+        setButtonClickListener(symbolsView, R.id.key_grave);
+        // ... add all other symbol keys
+
+        // Add listener for the ABC key
+        Button abcButton = symbolsView.findViewById(R.id.key_abc_sym);
+        if (abcButton != null) {
+            abcButton.setOnClickListener(v -> switchKeyboardLayout(KEYBOARD_LETTERS));
+        }
+
+        // Add listener for the 123 key
+        Button numbersButton = symbolsView.findViewById(R.id.key_123);
+        if (numbersButton != null) {
+            numbersButton.setOnClickListener(v -> switchKeyboardLayout(KEYBOARD_NUMBERS));
+        }
+
+        // Add listeners for space, backspace, enter
+        setButtonClickListener(symbolsView, R.id.key_space_sym);
+        setButtonClickListener(symbolsView, R.id.key_backspace_sym);
+        setButtonClickListener(symbolsView, R.id.key_enter_sym);
     }
 
     private void loadTemplates() {
@@ -131,111 +264,75 @@ public class CustomKeyboardService extends InputMethodService implements View.On
     }
 
     private void applyTheme() {
+        applyThemeToView(lettersView);
+        applyThemeToView(numbersView);
+        applyThemeToView(symbolsView);
+    }
+
+    private void applyThemeToView(View keyboardView) {
+        if (keyboardView == null) return;
+
         // Get the parent layout
         LinearLayout keyboardLayout = (LinearLayout) keyboardView;
         keyboardLayout.setBackgroundColor(preferences.getBackgroundColor());
 
-        // Apply theme to all keys
-        applyThemeToKeys();
+        // If we have a background image, set it
+        if (preferences.hasBackgroundImage()) {
+            try {
+                Drawable background = preferences.getBackgroundImage();
+                if (background != null) {
+                    keyboardLayout.setBackground(background);
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+
+        // Apply theme to all keys in the view
+        applyThemeToKeysInView(keyboardView);
     }
 
-    private void applyThemeToKeys() {
-        // Apply to regular keys
-        applyThemeToKey(R.id.key_q, false);
-        applyThemeToKey(R.id.key_w, false);
-        applyThemeToKey(R.id.key_e, false);
-        applyThemeToKey(R.id.key_r, false);
-        applyThemeToKey(R.id.key_t, false);
-        applyThemeToKey(R.id.key_y, false);
-        applyThemeToKey(R.id.key_u, false);
-        applyThemeToKey(R.id.key_i, false);
-        applyThemeToKey(R.id.key_o, false);
-        applyThemeToKey(R.id.key_p, false);
-        applyThemeToKey(R.id.key_a, false);
-        applyThemeToKey(R.id.key_s, false);
-        applyThemeToKey(R.id.key_d, false);
-        applyThemeToKey(R.id.key_f, false);
-        applyThemeToKey(R.id.key_g, false);
-        applyThemeToKey(R.id.key_h, false);
-        applyThemeToKey(R.id.key_j, false);
-        applyThemeToKey(R.id.key_k, false);
-        applyThemeToKey(R.id.key_l, false);
-        applyThemeToKey(R.id.key_z, false);
-        applyThemeToKey(R.id.key_x, false);
-        applyThemeToKey(R.id.key_c, false);
-        applyThemeToKey(R.id.key_v, false);
-        applyThemeToKey(R.id.key_b, false);
-        applyThemeToKey(R.id.key_n, false);
-        applyThemeToKey(R.id.key_m, false);
-
-        // Apply to special keys
-        applyThemeToKey(R.id.key_shift, true);
-        applyThemeToKey(R.id.key_backspace, true);
-        applyThemeToKey(R.id.key_numbers, true);
-        applyThemeToKey(R.id.key_space, true);
-        applyThemeToKey(R.id.key_enter, true);
-
-        // Apply to template key if it exists
-        applyThemeToKey(R.id.key_template, true);
-    }
-
-    private void applyThemeToKey(int keyId, boolean isSpecial) {
-        Button button = keyboardView.findViewById(keyId);
-        if (button != null) {
-            if (isSpecial) {
-                button.setBackgroundColor(preferences.getSpecialKeyColor());
-                button.setTextColor(preferences.getSpecialKeyTextColor());
-            } else {
-                button.setBackgroundColor(preferences.getKeyColor());
-                button.setTextColor(preferences.getTextColor());
+    private void applyThemeToKeysInView(View keyboardView) {
+        // Apply to all buttons in the view
+        if (keyboardView instanceof ViewGroup) {
+            ViewGroup viewGroup = (ViewGroup) keyboardView;
+            for (int i = 0; i < viewGroup.getChildCount(); i++) {
+                View child = viewGroup.getChildAt(i);
+                if (child instanceof Button) {
+                    boolean isSpecial = isSpecialKey((Button) child);
+                    applyThemeToButton((Button) child, isSpecial);
+                } else if (child instanceof ViewGroup) {
+                    applyThemeToKeysInView(child);
+                }
             }
         }
     }
 
-    private void setKeyClickListeners() {
-        // Row 1: QWERTYUIOP
-        setButtonClickListener(R.id.key_q);
-        setButtonClickListener(R.id.key_w);
-        setButtonClickListener(R.id.key_e);
-        setButtonClickListener(R.id.key_r);
-        setButtonClickListener(R.id.key_t);
-        setButtonClickListener(R.id.key_y);
-        setButtonClickListener(R.id.key_u);
-        setButtonClickListener(R.id.key_i);
-        setButtonClickListener(R.id.key_o);
-        setButtonClickListener(R.id.key_p);
-
-        // Row 2: ASDFGHJKL
-        setButtonClickListener(R.id.key_a);
-        setButtonClickListener(R.id.key_s);
-        setButtonClickListener(R.id.key_d);
-        setButtonClickListener(R.id.key_f);
-        setButtonClickListener(R.id.key_g);
-        setButtonClickListener(R.id.key_h);
-        setButtonClickListener(R.id.key_j);
-        setButtonClickListener(R.id.key_k);
-        setButtonClickListener(R.id.key_l);
-
-        // Row 3: ZXCVBNM + Backspace
-        setButtonClickListener(R.id.key_shift);
-        setButtonClickListener(R.id.key_z);
-        setButtonClickListener(R.id.key_x);
-        setButtonClickListener(R.id.key_c);
-        setButtonClickListener(R.id.key_v);
-        setButtonClickListener(R.id.key_b);
-        setButtonClickListener(R.id.key_n);
-        setButtonClickListener(R.id.key_m);
-        setButtonClickListener(R.id.key_backspace);
-
-        // Row 4: Numbers, Space, Enter, Template
-        setButtonClickListener(R.id.key_numbers);
-        setButtonClickListener(R.id.key_space);
-        setButtonClickListener(R.id.key_enter);
-        setButtonClickListener(R.id.key_template);
+    private boolean isSpecialKey(Button button) {
+        // Determine if this is a special key based on its ID or text
+        try {
+            String id = getResources().getResourceEntryName(button.getId());
+            return id.contains("shift") || id.contains("backspace") ||
+                    id.contains("numbers") || id.contains("symbols") ||
+                    id.contains("abc") || id.contains("enter") ||
+                    id.contains("123");
+        } catch (Exception e) {
+            return false;
+        }
     }
 
-    private void setButtonClickListener(int buttonId) {
-        Button button = keyboardView.findViewById(buttonId);
+    private void applyThemeToButton(Button button, boolean isSpecial) {
+        if (isSpecial) {
+            button.setBackgroundColor(preferences.getSpecialKeyColor());
+            button.setTextColor(preferences.getSpecialKeyTextColor());
+        } else {
+            button.setBackgroundColor(preferences.getKeyColor());
+            button.setTextColor(preferences.getTextColor());
+        }
+    }
+
+    private void setButtonClickListener(View parentView, int buttonId) {
+        Button button = parentView.findViewById(buttonId);
         if (button != null) {
             button.setOnClickListener(this);
         }
@@ -252,13 +349,13 @@ public class CustomKeyboardService extends InputMethodService implements View.On
         updateKeyPressStats();
 
         // Handle special keys
-        if (id == R.id.key_backspace) {
+        if (id == R.id.key_backspace || id == R.id.key_backspace_num || id == R.id.key_backspace_sym) {
             inputConnection.deleteSurroundingText(1, 0);
             return;
-        } else if (id == R.id.key_enter) {
+        } else if (id == R.id.key_enter || id == R.id.key_enter_num || id == R.id.key_enter_sym) {
             inputConnection.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER));
             return;
-        } else if (id == R.id.key_space) {
+        } else if (id == R.id.key_space || id == R.id.key_space_num || id == R.id.key_space_sym) {
             inputConnection.commitText(" ", 1);
             return;
         } else if (id == R.id.key_shift) {
@@ -266,8 +363,16 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             updateKeyboardCase();
             return;
         } else if (id == R.id.key_numbers) {
-            isSymbolsShown = !isSymbolsShown;
-            switchKeyboardLayout();
+            switchKeyboardLayout(KEYBOARD_NUMBERS);
+            return;
+        } else if (id == R.id.key_symbols) {
+            switchKeyboardLayout(KEYBOARD_SYMBOLS);
+            return;
+        } else if (id == R.id.key_abc || id == R.id.key_abc_sym) {
+            switchKeyboardLayout(KEYBOARD_LETTERS);
+            return;
+        } else if (id == R.id.key_123) {
+            switchKeyboardLayout(KEYBOARD_NUMBERS);
             return;
         } else if (id == R.id.key_template) {
             insertActiveTemplate(inputConnection);
@@ -278,20 +383,14 @@ public class CustomKeyboardService extends InputMethodService implements View.On
         Button button = (Button) view;
         String text = button.getText().toString();
 
-        // Apply case based on caps lock state
-        if (!isCapsLockOn) {
+        // Apply case based on caps lock state (only for letter keys)
+        if (currentKeyboardLayout == KEYBOARD_LETTERS && !isCapsLockOn) {
             text = text.toLowerCase();
         }
 
         inputConnection.commitText(text, 1);
     }
 
-    // Delete this incomplete method
-//    private void updateKeyPressStats() {
-//        SharedPreferences prefs = getSharedPreferences("  1);
-//    }
-
-    // Keep this complete method
     private void updateKeyPressStats() {
         SharedPreferences prefs = getSharedPreferences("KeyboardPrefs", Context.MODE_PRIVATE);
         SharedPreferences.Editor editor = prefs.edit();
@@ -305,6 +404,7 @@ public class CustomKeyboardService extends InputMethodService implements View.On
 
         editor.apply();
     }
+
     private void insertActiveTemplate(InputConnection inputConnection) {
         if (activeTemplateId.isEmpty()) {
             return;
@@ -329,55 +429,39 @@ public class CustomKeyboardService extends InputMethodService implements View.On
 
     private void updateKeyboardCase() {
         // Update all letter keys based on caps lock state
-        updateKeyCase(R.id.key_q, "Q");
-        updateKeyCase(R.id.key_w, "W");
-        updateKeyCase(R.id.key_e, "E");
-        updateKeyCase(R.id.key_r, "R");
-        updateKeyCase(R.id.key_t, "T");
-        updateKeyCase(R.id.key_y, "Y");
-        updateKeyCase(R.id.key_u, "U");
-        updateKeyCase(R.id.key_i, "I");
-        updateKeyCase(R.id.key_o, "O");
-        updateKeyCase(R.id.key_p, "P");
-        updateKeyCase(R.id.key_a, "A");
-        updateKeyCase(R.id.key_s, "S");
-        updateKeyCase(R.id.key_d, "D");
-        updateKeyCase(R.id.key_f, "F");
-        updateKeyCase(R.id.key_g, "G");
-        updateKeyCase(R.id.key_h, "H");
-        updateKeyCase(R.id.key_j, "J");
-        updateKeyCase(R.id.key_k, "K");
-        updateKeyCase(R.id.key_l, "L");
-        updateKeyCase(R.id.key_z, "Z");
-        updateKeyCase(R.id.key_x, "X");
-        updateKeyCase(R.id.key_c, "C");
-        updateKeyCase(R.id.key_v, "V");
-        updateKeyCase(R.id.key_b, "B");
-        updateKeyCase(R.id.key_n, "N");
-        updateKeyCase(R.id.key_m, "M");
+        updateKeyCase(lettersView, R.id.key_q, "Q");
+        updateKeyCase(lettersView, R.id.key_w, "W");
+        updateKeyCase(lettersView, R.id.key_e, "E");
+        updateKeyCase(lettersView, R.id.key_r, "R");
+        updateKeyCase(lettersView, R.id.key_t, "T");
+        updateKeyCase(lettersView, R.id.key_y, "Y");
+        updateKeyCase(lettersView, R.id.key_u, "U");
+        updateKeyCase(lettersView, R.id.key_i, "I");
+        updateKeyCase(lettersView, R.id.key_o, "O");
+        updateKeyCase(lettersView, R.id.key_p, "P");
+        updateKeyCase(lettersView, R.id.key_a, "A");
+        updateKeyCase(lettersView, R.id.key_s, "S");
+        updateKeyCase(lettersView, R.id.key_d, "D");
+        updateKeyCase(lettersView, R.id.key_f, "F");
+        updateKeyCase(lettersView, R.id.key_g, "G");
+        updateKeyCase(lettersView, R.id.key_h, "H");
+        updateKeyCase(lettersView, R.id.key_j, "J");
+        updateKeyCase(lettersView, R.id.key_k, "K");
+        updateKeyCase(lettersView, R.id.key_l, "L");
+        updateKeyCase(lettersView, R.id.key_z, "Z");
+        updateKeyCase(lettersView, R.id.key_x, "X");
+        updateKeyCase(lettersView, R.id.key_c, "C");
+        updateKeyCase(lettersView, R.id.key_v, "V");
+        updateKeyCase(lettersView, R.id.key_b, "B");
+        updateKeyCase(lettersView, R.id.key_n, "N");
+        updateKeyCase(lettersView, R.id.key_m, "M");
     }
 
-    private void updateKeyCase(int keyId, String upperCaseText) {
-        Button button = keyboardView.findViewById(keyId);
+    private void updateKeyCase(View parentView, int keyId, String upperCaseText) {
+        Button button = parentView.findViewById(keyId);
         if (button != null) {
             button.setText(isCapsLockOn ? upperCaseText : upperCaseText.toLowerCase());
         }
-    }
-
-    private void switchKeyboardLayout() {
-        // This method would switch between letter and number/symbol layouts
-        // For simplicity, we're not implementing the full layout switch in this example
-        // In a real implementation, you would inflate a different layout or change the key labels
-
-        // For demonstration, we'll just show a toast
-        Handler handler = new Handler(Looper.getMainLooper());
-        handler.post(() -> {
-            if (isSymbolsShown) {
-                // Would switch to symbols layout
-            } else {
-                // Would switch back to letters layout
-            }
-        });
     }
 
     // Inner class to represent a template model in Java

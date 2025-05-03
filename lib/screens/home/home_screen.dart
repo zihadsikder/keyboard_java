@@ -38,6 +38,7 @@ class HomeScreen extends GetView<HomeController> {
                               ),
                             ),
                             SizedBox(height: 16),
+
                             Row(
                               children: [
                                 Icon(

@@ -20,50 +20,54 @@ class ThemesScreen extends GetView<ThemesController> {
             : ListView.builder(
           padding: EdgeInsets.all(16),
           itemCount: controller.themes.length,
-          itemBuilder: (context, index) {
-            final theme = controller.themes[index];
-            final isSelected = theme.id == controller.activeThemeId.value;
+              itemBuilder: (context, index) {
+                final theme = controller.themes[index];
 
-            return GestureDetector(
-              onTap: () => controller.setActiveTheme(theme.id),
-              child: Container(
-                margin: EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: isSelected ? Color(0xFFFF5C39) : Colors.transparent,
-                    width: 2,
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.all(8),
-                      child: Row(
+                return Obx(() {
+                  final isSelected = theme.id == controller.activeThemeId.value;
+
+                  return GestureDetector(
+                    onTap: () => controller.setActiveTheme(theme.id),
+                    child: Container(
+                      margin: EdgeInsets.only(bottom: 16),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: isSelected ? Color(0xFFFF5C39) : Colors.transparent,
+                          width: 2,
+                        ),
+                        color: isSelected ? theme.backgroundColor.withOpacity(0.05) : Colors.transparent, // subtle highlight
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            theme.name,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                          Padding(
+                            padding: EdgeInsets.all(8),
+                            child: Row(
+                              children: [
+                                Text(
+                                  theme.name,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Spacer(),
+                                if (isSelected)
+                                  Icon(
+                                    Icons.check_circle,
+                                    color: Color(0xFFFF5C39),
+                                  ),
+                              ],
                             ),
                           ),
-                          Spacer(),
-                          if (isSelected)
-                            Icon(
-                              Icons.check_circle,
-                              color: Color(0xFFFF5C39),
-                            ),
+                          KeyboardPreview(theme: theme),
                         ],
                       ),
                     ),
-                    KeyboardPreview(theme: theme),
-                  ],
-                ),
-              ),
-            );
-          },
+                  );
+                });
+              },
         ),
       ),
       bottomNavigationBar: BottomNavBar(currentIndex: 1),
