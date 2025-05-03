@@ -145,6 +145,7 @@ class KeyboardPreview extends GetView<ThemesController> {
         decoration: BoxDecoration(
           color: theme.backgroundColor,
           borderRadius: BorderRadius.circular(8),
+
           boxShadow: isActive
               ? [
             BoxShadow(
