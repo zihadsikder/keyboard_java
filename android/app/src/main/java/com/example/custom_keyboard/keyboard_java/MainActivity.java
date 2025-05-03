@@ -3,8 +3,11 @@ package com.example.custom_keyboard.keyboard_java;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.util.Base64;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 
@@ -28,7 +31,7 @@ import io.flutter.plugin.common.MethodChannel;
 public class MainActivity extends FlutterActivity {
     private static final String CHANNEL = "com.example.custom_keyboard/keyboard";
     private static final String EVENT_CHANNEL = "com.example.custom_keyboard/keyboard_events";
-    private static final String KEYBOARD_SERVICE_CLASS = "com.example.custom_keyboard.CustomKeyboardService";
+    private static final String KEYBOARD_SERVICE_CLASS = "com.example.custom_keyboard.keyboard_java.CustomKeyboardService";
     private static final String PREFS_NAME = "KeyboardPrefs";
     private static final String THEME_PREFS = "ThemePrefs";
     private static final String TEMPLATE_PREFS = "TemplatePrefs";
@@ -36,6 +39,39 @@ public class MainActivity extends FlutterActivity {
     private static final String ACTIVE_TEMPLATE_KEY = "activeTemplate";
 
     private EventChannel.EventSink keyboardEventSink;
+
+    private void setKeyboardBackgroundImage(Object arguments) {
+        if (arguments instanceof Map) {
+            Map<String, Object> data = (Map<String, Object>) arguments;
+            String base64Image = (String) data.get("imageData");
+
+            if (base64Image != null && !base64Image.isEmpty()) {
+                try {
+                    byte[] decodedString = Base64.decode(base64Image, Base64.DEFAULT);
+                    Bitmap bitmap = BitmapFactory.decodeByteArray(decodedString, 0, decodedString.length);
+
+                    // Create a KeyboardPreferences instance
+                    KeyboardPreferences prefs = new KeyboardPreferences(this);
+                    prefs.saveBackgroundImage(bitmap);
+
+                    // Broadcast to the keyboard service that theme has changed
+                    Intent intent = new Intent(CustomKeyboardService.ACTION_THEME_CHANGED);
+                    sendBroadcast(intent);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    private void clearKeyboardBackgroundImage() {
+        KeyboardPreferences prefs = new KeyboardPreferences(this);
+        prefs.setUseBackgroundImage(false);
+
+        // Broadcast to the keyboard service that theme has changed
+        Intent intent = new Intent(CustomKeyboardService.ACTION_THEME_CHANGED);
+        sendBroadcast(intent);
+    }
 
     @Override
     public void configureFlutterEngine(@NonNull FlutterEngine flutterEngine) {
@@ -55,6 +91,14 @@ public class MainActivity extends FlutterActivity {
                                     break;
                                 case "updateKeyboardTheme":
                                     updateKeyboardTheme(call.arguments());
+                                    result.success(null);
+                                    break;
+                                case "setKeyboardBackgroundImage":
+                                    setKeyboardBackgroundImage(call.arguments());
+                                    result.success(null);
+                                    break;
+                                case "clearKeyboardBackgroundImage":
+                                    clearKeyboardBackgroundImage();
                                     result.success(null);
                                     break;
                                 case "updateKeyboardTemplates":

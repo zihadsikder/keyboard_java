@@ -16,6 +16,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   get: ^4.6.5
   flutter_colorpicker:
+  image_picker:
   shared_preferences:
 
 dev_dependencies:

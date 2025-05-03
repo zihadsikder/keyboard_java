@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../models/template_model.dart';
 import '../models/theme_model.dart';
@@ -44,7 +47,28 @@ class KeyboardService {
       print("Failed to update keyboard theme: ${e.message}");
     }
   }
+// Method to set keyboard background image
+  static Future<void> setKeyboardBackgroundImage(XFile imageFile) async {
+    try {
+      final Uint8List bytes = await imageFile.readAsBytes();
+      final String base64Image = base64Encode(bytes);
 
+      await _channel.invokeMethod('setKeyboardBackgroundImage', {
+        'imageData': base64Image,
+      });
+    } on PlatformException catch (e) {
+      print("Failed to set keyboard background image: ${e.message}");
+    }
+  }
+
+  // Method to clear keyboard background image
+  static Future<void> clearKeyboardBackgroundImage() async {
+    try {
+      await _channel.invokeMethod('clearKeyboardBackgroundImage');
+    } on PlatformException catch (e) {
+      print("Failed to clear keyboard background image: ${e.message}");
+    }
+  }
   // Method to update keyboard templates
   static Future<void> updateKeyboardTemplates(List<TemplateModel> templates) async {
     try {
