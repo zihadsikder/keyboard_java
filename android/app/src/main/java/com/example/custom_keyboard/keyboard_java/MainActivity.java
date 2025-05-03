@@ -37,6 +37,7 @@ public class MainActivity extends FlutterActivity {
     private static final String TEMPLATE_PREFS = "TemplatePrefs";
     private static final String ACTIVE_THEME_KEY = "activeTheme";
     private static final String ACTIVE_TEMPLATE_KEY = "activeTemplate";
+    private static final String SETTINGS_KEY = "keyboardSettings";
 
     private EventChannel.EventSink keyboardEventSink;
 
@@ -71,6 +72,34 @@ public class MainActivity extends FlutterActivity {
         // Broadcast to the keyboard service that theme has changed
         Intent intent = new Intent(CustomKeyboardService.ACTION_THEME_CHANGED);
         sendBroadcast(intent);
+    }
+
+    private void updateKeyboardSettings(Object arguments) {
+        if (arguments instanceof Map) {
+            Map<String, Object> settingsData = (Map<String, Object>) arguments;
+
+            try {
+                // Convert to JSON for storage
+                JSONObject settingsJson = new JSONObject();
+                settingsJson.put("autoCorrect", settingsData.get("autoCorrect"));
+                settingsJson.put("quickPredictionInsert", settingsData.get("quickPredictionInsert"));
+                settingsJson.put("showNumberRow", settingsData.get("showNumberRow"));
+                settingsJson.put("accentedCharacters", settingsData.get("accentedCharacters"));
+                settingsJson.put("longPressAccents", settingsData.get("longPressAccents"));
+
+                // Save to SharedPreferences
+                SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+                SharedPreferences.Editor editor = prefs.edit();
+                editor.putString(SETTINGS_KEY, settingsJson.toString());
+                editor.apply();
+
+                // Broadcast to the keyboard service that settings have changed
+                Intent intent = new Intent(CustomKeyboardService.ACTION_SETTINGS_CHANGED);
+                sendBroadcast(intent);
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }
     }
 
     @Override

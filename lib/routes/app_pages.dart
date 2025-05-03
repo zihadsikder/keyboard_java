@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
 import 'package:keyboard_java/screens/create_template/create_template_binding.dart';
 import 'package:keyboard_java/screens/create_template/create_template_screen.dart';
+import 'package:keyboard_java/screens/settings/settings_binding.dart';
+import 'package:keyboard_java/screens/settings/settings_screen.dart';
 import 'package:keyboard_java/screens/templates/templates_screen.dart';
 
 import '../screens/home/home_binding.dart';
@@ -37,6 +39,11 @@ class AppPages {
       name: Routes.CREATE_TEMPLATE,
       page: () => CreateTemplateScreen(),
       binding: CreateTemplateBinding(),
+    ),
+    GetPage(
+      name: Routes.SETTINGS,
+      page: () => SettingsScreen(),
+      binding: SettingsBinding(),
     ),
     GetPage(
       name: Routes.HOW_TO_USE,

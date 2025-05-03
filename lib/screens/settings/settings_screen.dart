@@ -6,6 +6,8 @@ import 'package:keyboard_java/screens/settings/settings_controller.dart';
 import '../../widgets/bottom_nav_bar.dart';
 
 class SettingsScreen extends GetView<SettingsController> {
+  const SettingsScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(

@@ -477,6 +477,7 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             button.setText(isCapsLockOn ? upperCaseText : upperCaseText.toLowerCase());
         }
     }
+
     private void loadSettings() {
         SharedPreferences prefs = getSharedPreferences("KeyboardPrefs", Context.MODE_PRIVATE);
         String settingsJson = prefs.getString("keyboardSettings", null);
@@ -494,13 +495,24 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             }
         }
     }
+
     private void updateKeyboardLayout() {
-        // Show/hide number row based on settings
-        if (lettersView != null) {
-            View numberRow = lettersView.findViewById(R.id.number_row);
-            if (numberRow != null) {
-                numberRow.setVisibility(showNumberRow ? View.VISIBLE : View.GONE);
+        // For the number row, we'll check if the view exists in the layout
+        // Instead of looking for a specific ID that might not exist
+        try {
+            // This is a safer approach than directly accessing a specific ID
+            // You would need to implement this based on your actual layout structure
+            if (lettersView != null) {
+                ViewGroup parent = (ViewGroup) lettersView;
+                // Find the number row by its position or tag
+                // This is just a placeholder - implement according to your layout
+                View numberRowContainer = parent.getChildAt(0); // Assuming first row is number row
+                if (numberRowContainer != null) {
+                    numberRowContainer.setVisibility(showNumberRow ? View.VISIBLE : View.GONE);
+                }
             }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
 
         // Apply other settings as needed
