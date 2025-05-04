@@ -70,7 +70,7 @@ class ThemesScreen extends GetView<ThemesController> {
               },
         ),
       ),
-      bottomNavigationBar: BottomNavBar(currentIndex: 1),
+      //bottomNavigationBar: BottomNavBar(currentIndex: 1),
     );
   }
 }

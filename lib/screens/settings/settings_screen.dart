@@ -78,7 +78,7 @@ class SettingsScreen extends GetView<SettingsController> {
           ),
         ),
       ),
-      bottomNavigationBar: BottomNavBar(currentIndex: 2),
+      //bottomNavigationBar: BottomNavBar(currentIndex: 2),
     );
   }
 

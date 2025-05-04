@@ -114,7 +114,7 @@ class HomeScreen extends GetView<HomeController> {
                 ),
               ),
       ),
-      bottomNavigationBar: BottomNavBar(currentIndex: 0),
+      //bottomNavigationBar: BottomNavBar(currentIndex: 0),
     );
   }
 }

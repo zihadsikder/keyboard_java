@@ -216,7 +216,7 @@ class _KeyboardBackgroundScreenState extends State<KeyboardBackgroundScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: BottomNavBar(currentIndex: 1),
+      //bottomNavigationBar: BottomNavBar(currentIndex: 1),
     );
   }
 }

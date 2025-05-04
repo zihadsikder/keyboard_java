@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 
 
+import '../../core/common/widgets/app_snackbar.dart';
 import '../../models/theme_model.dart';
 import '../../services/keyboard_service.dart';
 import '../../services/storage_service.dart';
@@ -10,12 +12,51 @@ class ThemesController extends GetxController {
   var themes = <KeyboardThemeModel>[].obs;
   var activeThemeId = ''.obs;
   var isLoading = false.obs;
+  final profileImage = Rxn<XFile>();
+  RxString imagePath = ''.obs;
 
   @override
   void onInit() {
     super.onInit();
     loadThemes();
     loadActiveTheme();
+  }
+
+  ///Method to pick image from gallery
+  Future<void> pickImageFromGallery() async {
+    final ImagePicker picker = ImagePicker();
+    try {
+      final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+      if (image != null) {
+        profileImage.value = image;
+        imagePath.value = image.path;
+      } else {
+        AppSnackBar.showCustomErrorSnackBar(
+          title: 'Error',
+          message: 'No image selected.',
+        );
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to pick image');
+    }
+  }
+  ///Method to pick image from gallery
+  Future<void> pickImageFromCamera() async {
+    final ImagePicker picker = ImagePicker();
+    try {
+      final XFile? image = await picker.pickImage(source: ImageSource.camera);
+      if (image != null) {
+        profileImage.value = image;
+        imagePath.value = image.path;
+      } else {
+        AppSnackBar.showCustomErrorSnackBar(
+          title: 'Error',
+          message: 'No image selected.',
+        );
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to pick image');
+    }
   }
 
   Future<void> loadThemes() async {

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 
@@ -7,6 +8,9 @@ import '../../services/keyboard_service.dart';
 import '../../services/storage_service.dart';
 
 class TemplatesController extends GetxController {
+    final TextEditingController templateNameController = TextEditingController();
+  final TextEditingController templateTEController = TextEditingController();
+    var templateBody = ''.obs;
   var templates = <TemplateModel>[].obs;
   var activeTemplateId = ''.obs;
   var isLoading = false.obs;

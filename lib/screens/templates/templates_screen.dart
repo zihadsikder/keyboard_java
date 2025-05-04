@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:keyboard_java/screens/create_template/create_template_screen.dart';
+import 'package:keyboard_java/screens/create_theme/create_theme_screen.dart';
 
 import 'package:keyboard_java/screens/templates/templates_controller.dart';
 
@@ -61,7 +63,7 @@ class TemplatesScreen extends GetView<TemplatesController> {
           ),
         ],
       ),
-      bottomNavigationBar: BottomNavBar(currentIndex: 0),
+      //bottomNavigationBar: BottomNavBar(currentIndex: 0),
       floatingActionButton: FloatingActionButton(
         onPressed: () => Get.toNamed(Routes.CREATE_TEMPLATE),
         backgroundColor: Color(0xFFFF5C39),
