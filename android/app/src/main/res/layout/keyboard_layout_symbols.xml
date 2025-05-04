@@ -5,7 +5,7 @@
     android:orientation="vertical"
     android:background="#EEEEEE">
 
-    <!-- Row 1: Extended symbols -->
+    <!-- Row 1: Symbols -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="48dp"
@@ -32,61 +32,128 @@
             android:textColor="#000000" />
 
         <Button
-            android:id="@+id/key_pipe"
+            android:id="@+id/key_exclamation"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="|"
+            android:text="!"
             android:layout_margin="2dp"
             android:background="#FFFFFF"
             android:textColor="#000000" />
 
         <Button
-            android:id="@+id/key_bullet"
+            android:id="@+id/key_at_sym"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="•"
+            android:text="@"
             android:layout_margin="2dp"
             android:background="#FFFFFF"
             android:textColor="#000000" />
 
         <Button
-            android:id="@+id/key_sqrt"
+            android:id="@+id/key_hash_sym"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="√"
+            android:text="#"
             android:layout_margin="2dp"
             android:background="#FFFFFF"
             android:textColor="#000000" />
 
         <Button
-            android:id="@+id/key_pi"
+            android:id="@+id/key_dollar"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="π"
+            android:text="$"
             android:layout_margin="2dp"
             android:background="#FFFFFF"
             android:textColor="#000000" />
 
         <Button
-            android:id="@+id/key_divide"
+            android:id="@+id/key_percent"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="÷"
+            android:text="%"
             android:layout_margin="2dp"
             android:background="#FFFFFF"
             android:textColor="#000000" />
 
         <Button
-            android:id="@+id/key_times"
+            android:id="@+id/key_caret"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="×"
+            android:text="^"
+            android:layout_margin="2dp"
+            android:background="#FFFFFF"
+            android:textColor="#000000" />
+
+        <Button
+            android:id="@+id/key_ampersand"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="&amp;"
+            android:layout_margin="2dp"
+            android:background="#FFFFFF"
+            android:textColor="#000000" />
+
+        <Button
+            android:id="@+id/key_asterisk"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="*"
+            android:layout_margin="2dp"
+            android:background="#FFFFFF"
+            android:textColor="#000000" />
+    </LinearLayout>
+
+    <!-- Row 2: More Symbols -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/key_left_paren"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="("
+            android:layout_margin="2dp"
+            android:background="#FFFFFF"
+            android:textColor="#000000" />
+
+        <Button
+            android:id="@+id/key_right_paren"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text=")"
+            android:layout_margin="2dp"
+            android:background="#FFFFFF"
+            android:textColor="#000000" />
+
+        <Button
+            android:id="@+id/key_underscore"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="_"
+            android:layout_margin="2dp"
+            android:background="#FFFFFF"
+            android:textColor="#000000" />
+
+        <Button
+            android:id="@+id/key_plus"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="+"
             android:layout_margin="2dp"
             android:background="#FFFFFF"
             android:textColor="#000000" />
@@ -96,90 +163,13 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="−"
+            android:text="-"
             android:layout_margin="2dp"
             android:background="#FFFFFF"
             android:textColor="#000000" />
 
         <Button
-            android:id="@+id/key_plus_minus"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="±"
-            android:layout_margin="2dp"
-            android:background="#FFFFFF"
-            android:textColor="#000000" />
-    </LinearLayout>
-
-    <!-- Row 2: Brackets and more -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:orientation="horizontal">
-
-        <Button
-            android:id="@+id/key_open_curly"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="{"
-            android:layout_margin="2dp"
-            android:background="#FFFFFF"
-            android:textColor="#000000" />
-
-        <Button
-            android:id="@+id/key_close_curly"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="}"
-            android:layout_margin="2dp"
-            android:background="#FFFFFF"
-            android:textColor="#000000" />
-
-        <Button
-            android:id="@+id/key_open_bracket"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="["
-            android:layout_margin="2dp"
-            android:background="#FFFFFF"
-            android:textColor="#000000" />
-
-        <Button
-            android:id="@+id/key_close_bracket"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="]"
-            android:layout_margin="2dp"
-            android:background="#FFFFFF"
-            android:textColor="#000000" />
-
-        <Button
-            android:id="@+id/key_open_angle"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="&lt;"
-            android:layout_margin="2dp"
-            android:background="#FFFFFF"
-            android:textColor="#000000" />
-
-        <Button
-            android:id="@+id/key_close_angle"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:text="&gt;"
-            android:layout_margin="2dp"
-            android:background="#FFFFFF"
-            android:textColor="#000000" />
-
-        <Button
-            android:id="@+id/key_equal"
+            android:id="@+id/key_equals"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
@@ -189,37 +179,47 @@
             android:textColor="#000000" />
 
         <Button
-            android:id="@+id/key_not_equal"
+            android:id="@+id/key_left_brace"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="≠"
+            android:text="{"
             android:layout_margin="2dp"
             android:background="#FFFFFF"
             android:textColor="#000000" />
 
         <Button
-            android:id="@+id/key_approx"
+            android:id="@+id/key_right_brace"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="≈"
+            android:text="}"
             android:layout_margin="2dp"
             android:background="#FFFFFF"
             android:textColor="#000000" />
 
         <Button
-            android:id="@+id/key_infinity"
+            android:id="@+id/key_left_bracket"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="∞"
+            android:text="["
+            android:layout_margin="2dp"
+            android:background="#FFFFFF"
+            android:textColor="#000000" />
+
+        <Button
+            android:id="@+id/key_right_bracket"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="]"
             android:layout_margin="2dp"
             android:background="#FFFFFF"
             android:textColor="#000000" />
     </LinearLayout>
 
-    <!-- Row 3: Currency and more -->
+    <!-- Row 3: More Symbols -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="48dp"
@@ -236,64 +236,64 @@
             android:textColor="#000000" />
 
         <Button
-            android:id="@+id/key_euro"
+            android:id="@+id/key_backslash"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="€"
+            android:text="\\"
             android:layout_margin="2dp"
             android:background="#FFFFFF"
             android:textColor="#000000" />
 
         <Button
-            android:id="@+id/key_pound"
+            android:id="@+id/key_pipe"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="£"
+            android:text="|"
             android:layout_margin="2dp"
             android:background="#FFFFFF"
             android:textColor="#000000" />
 
         <Button
-            android:id="@+id/key_yen"
+            android:id="@+id/key_colon"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="¥"
+            android:text=":"
             android:layout_margin="2dp"
             android:background="#FFFFFF"
             android:textColor="#000000" />
 
         <Button
-            android:id="@+id/key_rupee"
+            android:id="@+id/key_semicolon"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="₹"
+            android:text=";"
             android:layout_margin="2dp"
             android:background="#FFFFFF"
             android:textColor="#000000" />
 
         <Button
-            android:id="@+id/key_cent"
+            android:id="@+id/key_quote"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="¢"
+            android:text="'"
             android:layout_margin="2dp"
             android:background="#FFFFFF"
             android:textColor="#000000" />
 
         <Button
-            android:id="@+id/key_degree"
+            android:id="@+id/key_double_quote"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="°"
-            android:layout_margin="2dp"
-            android:background="#FFFFFF"
-            android:textColor="#000000" />
+            android:text="\"
+        android:layout_margin="2dp"
+        android:background="#FFFFFF"
+        android:textColor="#000000" />
 
         <Button
             android:id="@+id/key_backspace_sym"
@@ -306,7 +306,7 @@
             android:textColor="#000000" />
     </LinearLayout>
 
-    <!-- Row 4: ABC, Space, Enter -->
+    <!-- Row 4: Bottom row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="48dp"
@@ -323,11 +323,31 @@
             android:textColor="#000000" />
 
         <Button
+            android:id="@+id/key_less_than"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="&lt;"
+            android:layout_margin="2dp"
+            android:background="#FFFFFF"
+            android:textColor="#000000" />
+
+        <Button
             android:id="@+id/key_space_sym"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="6"
+            android:layout_weight="4"
             android:text="Space"
+            android:layout_margin="2dp"
+            android:background="#FFFFFF"
+            android:textColor="#000000" />
+
+        <Button
+            android:id="@+id/key_greater_than"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="&gt;"
             android:layout_margin="2dp"
             android:background="#FFFFFF"
             android:textColor="#000000" />

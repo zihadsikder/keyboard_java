@@ -1,11 +1,10 @@
-import 'dart:convert';
-
 import 'package:flutter/services.dart';
+import 'package:keyboard_java/models/theme_model.dart';
+import 'package:keyboard_java/models/template_model.dart';
+import 'dart:convert';
 import 'package:image_picker/image_picker.dart';
 
-import '../models/template_model.dart';
-import '../models/theme_model.dart';
-
+import '../models/setting_model.dart';
 
 class KeyboardService {
   static const MethodChannel _channel = MethodChannel('com.example.custom_keyboard/keyboard');
@@ -45,19 +44,26 @@ class KeyboardService {
       });
     } on PlatformException catch (e) {
       print("Failed to update keyboard theme: ${e.message}");
+      throw e;
     }
   }
-// Method to set keyboard background image
+
+  // Method to set keyboard background image
   static Future<void> setKeyboardBackgroundImage(XFile imageFile) async {
     try {
-      final Uint8List bytes = await imageFile.readAsBytes();
-      final String base64Image = base64Encode(bytes);
+      // Read the image file as bytes
+      final bytes = await imageFile.readAsBytes();
 
+      // Convert to base64
+      final base64Image = base64Encode(bytes);
+
+      // Send to platform channel
       await _channel.invokeMethod('setKeyboardBackgroundImage', {
-        'imageData': base64Image,
+        'imageData': base64Image
       });
-    } on PlatformException catch (e) {
-      print("Failed to set keyboard background image: ${e.message}");
+    } catch (e) {
+      print("Error setting keyboard background image: $e");
+      rethrow;
     }
   }
 
@@ -65,10 +71,23 @@ class KeyboardService {
   static Future<void> clearKeyboardBackgroundImage() async {
     try {
       await _channel.invokeMethod('clearKeyboardBackgroundImage');
-    } on PlatformException catch (e) {
-      print("Failed to clear keyboard background image: ${e.message}");
+    } catch (e) {
+      print("Error clearing keyboard background image: $e");
+      rethrow;
     }
   }
+
+  // Method to check if keyboard has a background image
+  static Future<bool> hasBackgroundImage() async {
+    try {
+      final bool result = await _channel.invokeMethod('hasBackgroundImage');
+      return result;
+    } on PlatformException catch (e) {
+      print("Failed to check background image status: ${e.message}");
+      return false;
+    }
+  }
+
   // Method to update keyboard templates
   static Future<void> updateKeyboardTemplates(List<TemplateModel> templates) async {
     try {
@@ -85,6 +104,15 @@ class KeyboardService {
       await _channel.invokeMethod('setActiveTemplate', {'templateId': templateId});
     } on PlatformException catch (e) {
       print("Failed to set active template: ${e.message}");
+    }
+  }
+
+  // Method to update keyboard settings
+  static Future<void> updateKeyboardSettings(KeyboardSettingsModel settings) async {
+    try {
+      await _channel.invokeMethod('updateKeyboardSettings', settings.toJson());
+    } on PlatformException catch (e) {
+      print("Failed to update keyboard settings: ${e.message}");
     }
   }
 

@@ -18,6 +18,14 @@ dependencies:
   flutter_colorpicker:
   image_picker:
   shared_preferences:
+  http: ^1.1.0
+  intl: ^0.18.1
+  logger: ^2.0.1
+  url_launcher: ^6.1.12
+  google_fonts: ^6.2.1
+  flutter_svg:
+  pin_code_fields:
+  permission_handler:
 
 dev_dependencies:
   flutter_test:
@@ -30,6 +38,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/icons/
+    - assets/logos/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

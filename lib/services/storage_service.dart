@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flutter/material.dart';
 
+import '../models/setting_model.dart';
 import '../models/template_model.dart';
 import '../models/theme_model.dart';
 
@@ -11,6 +12,7 @@ class StorageService {
   static const String TEMPLATES_KEY = 'keyboard_templates';
   static const String ACTIVE_THEME_KEY = 'active_theme';
   static const String ACTIVE_TEMPLATE_KEY = 'active_template';
+  static const String KEYBOARD_SETTINGS_KEY = 'keyboard_settings';
 
   // Save themes to local storage
   static Future<void> saveThemes(List<KeyboardThemeModel> themes) async {
@@ -103,7 +105,29 @@ class StorageService {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString(ACTIVE_TEMPLATE_KEY) ?? ''; // Default to no template
   }
+// Save keyboard settings
+  static Future<void> saveKeyboardSettings(KeyboardSettingsModel settings) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(KEYBOARD_SETTINGS_KEY, jsonEncode(settings.toJson()));
+  }
 
+  // Load keyboard settings
+  static Future<KeyboardSettingsModel> loadKeyboardSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    final String? settingsString = prefs.getString(KEYBOARD_SETTINGS_KEY);
+
+    if (settingsString == null || settingsString.isEmpty) {
+      return KeyboardSettingsModel(); // Return default settings
+    }
+
+    try {
+      final Map<String, dynamic> settingsJson = jsonDecode(settingsString);
+      return KeyboardSettingsModel.fromJson(settingsJson);
+    } catch (e) {
+      print('Error loading keyboard settings: $e');
+      return KeyboardSettingsModel(); // Return default settings on error
+    }
+  }
   // Default themes
   static List<KeyboardThemeModel> _getDefaultThemes() {
     return [
@@ -142,19 +166,43 @@ class StorageService {
     return [
       TemplateModel(
         id: '1',
-        name: 'I want you to help me with...',
+        name: 'I will be late, see you at the...',
         description: 'Default template for assistance',
         createdAt: DateTime.now().subtract(Duration(days: 2)),
       ),
       TemplateModel(
         id: '2',
-        name: 'I need your help to solve...',
+        name: "I'm sorry, you are right...",
         description: 'Template for problem-solving',
         createdAt: DateTime.now().subtract(Duration(days: 1)),
       ),
       TemplateModel(
         id: '3',
-        name: 'Can you explain how to...',
+        name: 'Love you too, take care...',
+        description: 'Template for explanations',
+        createdAt: DateTime.now(),
+      ),
+      TemplateModel(
+        id: '4',
+        name: 'Thanks alot...',
+        description: 'Template for explanations',
+        createdAt: DateTime.now(),
+      ),
+      TemplateModel(
+        id: '5',
+        name: "That's what I was trying to say...",
+        description: 'Template for explanations',
+        createdAt: DateTime.now(),
+      ),
+      TemplateModel(
+        id: '6',
+        name: 'You were right all along...',
+        description: 'Template for explanations',
+        createdAt: DateTime.now(),
+      ),
+      TemplateModel(
+        id: '7',
+        name: 'That was a genuine LOL moment...',
         description: 'Template for explanations',
         createdAt: DateTime.now(),
       ),

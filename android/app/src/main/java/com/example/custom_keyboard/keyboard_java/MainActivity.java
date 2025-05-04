@@ -5,11 +5,14 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Base64;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
@@ -25,7 +28,6 @@ import java.util.Map;
 import io.flutter.embedding.android.FlutterActivity;
 import io.flutter.embedding.engine.FlutterEngine;
 import io.flutter.plugin.common.EventChannel;
-import io.flutter.plugin.common.MethodCall;
 import io.flutter.plugin.common.MethodChannel;
 
 public class MainActivity extends FlutterActivity {
@@ -37,8 +39,33 @@ public class MainActivity extends FlutterActivity {
     private static final String TEMPLATE_PREFS = "TemplatePrefs";
     private static final String ACTIVE_THEME_KEY = "activeTheme";
     private static final String ACTIVE_TEMPLATE_KEY = "activeTemplate";
+    private static final String SETTINGS_KEY = "keyboardSettings";
 
     private EventChannel.EventSink keyboardEventSink;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        // Request SYSTEM_ALERT_WINDOW permission if not granted
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
+            Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName()));
+            startActivityForResult(intent, 1234);
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 1234) {
+            // Check if permission was granted
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
+                // Permission was denied
+                Toast.makeText(this, "Overlay permission is required for template dialog", Toast.LENGTH_LONG).show();
+            }
+        }
+    }
 
     private void setKeyboardBackgroundImage(Object arguments) {
         if (arguments instanceof Map) {
@@ -71,6 +98,34 @@ public class MainActivity extends FlutterActivity {
         // Broadcast to the keyboard service that theme has changed
         Intent intent = new Intent(CustomKeyboardService.ACTION_THEME_CHANGED);
         sendBroadcast(intent);
+    }
+
+    private void updateKeyboardSettings(Object arguments) {
+        if (arguments instanceof Map) {
+            Map<String, Object> settingsData = (Map<String, Object>) arguments;
+
+            try {
+                // Convert to JSON for storage
+                JSONObject settingsJson = new JSONObject();
+                settingsJson.put("autoCorrect", settingsData.get("autoCorrect"));
+                settingsJson.put("quickPredictionInsert", settingsData.get("quickPredictionInsert"));
+                settingsJson.put("showNumberRow", settingsData.get("showNumberRow"));
+                settingsJson.put("accentedCharacters", settingsData.get("accentedCharacters"));
+                settingsJson.put("longPressAccents", settingsData.get("longPressAccents"));
+
+                // Save to SharedPreferences
+                SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+                SharedPreferences.Editor editor = prefs.edit();
+                editor.putString(SETTINGS_KEY, settingsJson.toString());
+                editor.apply();
+
+                // Broadcast to the keyboard service that settings have changed
+                Intent intent = new Intent(CustomKeyboardService.ACTION_SETTINGS_CHANGED);
+                sendBroadcast(intent);
+            } catch (JSONException e) {
+                e.printStackTrace();
+            }
+        }
     }
 
     @Override
@@ -111,6 +166,13 @@ public class MainActivity extends FlutterActivity {
                                     break;
                                 case "getKeyboardStats":
                                     result.success(getKeyboardStats());
+                                    break;
+                                case "updateKeyboardSettings":
+                                    updateKeyboardSettings(call.arguments());
+                                    result.success(null);
+                                    break;
+                                case "hasBackgroundImage":
+                                    result.success(hasBackgroundImage());
                                     break;
                                 default:
                                     result.notImplemented();
@@ -238,5 +300,10 @@ public class MainActivity extends FlutterActivity {
         stats.put("lastUsed", prefs.getLong("lastUsed", 0));
 
         return stats;
+    }
+
+    private boolean hasBackgroundImage() {
+        KeyboardPreferences prefs = new KeyboardPreferences(this);
+        return prefs.hasBackgroundImage();
     }
 }
