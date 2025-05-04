@@ -23,22 +23,11 @@ class ThemesScreen extends GetView<ThemesController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               InkWell(
-                onTap: () => Get.back(),
-                child: Icon(Icons.arrow_back, color: Color(0xff344645)),
-              ),
-              SizedBox(height: 17.h),
-              CustomText(
-                text: 'Keyboard Themes',
-                fontWeight: FontWeight.w700,
-                fontSize: 32.sp,
-              ),
-              SizedBox(height: 16.h),
-              InkWell(
                   onTap: (){
-
+Get.back();
                   },
                   child: Icon(Icons.arrow_back,color: Color(0xff344645),)),
-              SizedBox(height: 17.h),
+              SizedBox(height: 8.h),
               CustomText(text: 'Themes', fontWeight: FontWeight.w700,
                 fontSize: 32.sp,
               ),
@@ -48,7 +37,7 @@ class ThemesScreen extends GetView<ThemesController> {
                   Get.toNamed(Routes.CREATE_NEW_THEME);
                 },
                 child: Container(
-                  margin: EdgeInsets.only(bottom: 36.h,top: 24.h),
+                  margin: EdgeInsets.only(bottom: 12.h,top: 12.h),
                   padding: EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: AppColors.secondary,
