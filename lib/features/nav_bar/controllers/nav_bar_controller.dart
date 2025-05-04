@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:keyboard_java/features/how_to_use/presentation/screen/how_to_use_screen.dart';
-import 'package:keyboard_java/screens/settings/settings_screen.dart';
-import 'package:keyboard_java/screens/themes/themes_screen.dart';
-
 
 import '../../../core/utils/constants/icon_path.dart';
-import '../../../screens/templates/templates_screen.dart';
-import '../../profile/presentation/screen/profile_screen.dart';
-import '../../template/presentation/screen/templete_screen.dart';
-import '../../theme/presentation/screen/theme_screen.dart';
 
+import '../../profile/presentation/screen/profile_screen.dart';
+import '../../settings/settings_screen.dart';
+import '../../templates/templates_screen.dart';
+import '../../themes/themes_screen.dart';
 
 class BottomNavController extends GetxController {
   final _selectedIndex = 0.obs;

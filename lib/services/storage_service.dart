@@ -166,19 +166,43 @@ class StorageService {
     return [
       TemplateModel(
         id: '1',
-        name: 'I want you to help me with...',
+        name: 'I will be late, see you at the...',
         description: 'Default template for assistance',
         createdAt: DateTime.now().subtract(Duration(days: 2)),
       ),
       TemplateModel(
         id: '2',
-        name: 'I need your help to solve...',
+        name: "I'm sorry, you are right...",
         description: 'Template for problem-solving',
         createdAt: DateTime.now().subtract(Duration(days: 1)),
       ),
       TemplateModel(
         id: '3',
-        name: 'Can you explain how to...',
+        name: 'Love you too, take care...',
+        description: 'Template for explanations',
+        createdAt: DateTime.now(),
+      ),
+      TemplateModel(
+        id: '4',
+        name: 'Thanks alot...',
+        description: 'Template for explanations',
+        createdAt: DateTime.now(),
+      ),
+      TemplateModel(
+        id: '5',
+        name: "That's what I was trying to say...",
+        description: 'Template for explanations',
+        createdAt: DateTime.now(),
+      ),
+      TemplateModel(
+        id: '6',
+        name: 'You were right all along...',
+        description: 'Template for explanations',
+        createdAt: DateTime.now(),
+      ),
+      TemplateModel(
+        id: '7',
+        name: 'That was a genuine LOL moment...',
         description: 'Template for explanations',
         createdAt: DateTime.now(),
       ),

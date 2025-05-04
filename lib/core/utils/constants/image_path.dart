@@ -12,6 +12,7 @@ class ImagePath {
   static const String blackKey = '$_basePath/black_key.png';
   static const String whiteKey = '$_basePath/white_key.png';
   static const String redKey = '$_basePath/red_key.png';
+  static const String keypad = '$_basePath/lightmode_keypad.png';
 
 
 

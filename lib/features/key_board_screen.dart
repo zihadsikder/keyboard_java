@@ -5,7 +5,6 @@ import 'package:image_picker/image_picker.dart';
 
 
 import '../services/keyboard_service.dart';
-import '../widgets/bottom_nav_bar.dart';
 
 class KeyboardBackgroundScreen extends StatefulWidget {
   const KeyboardBackgroundScreen({Key? key}) : super(key: key);
@@ -176,43 +175,7 @@ class _KeyboardBackgroundScreenState extends State<KeyboardBackgroundScreen> {
                       : Text('Apply Background Image'),
                 ),
               ),
-            SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Tips for Keyboard Background',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(height: 8),
-                    ListTile(
-                      leading: Icon(Icons.lightbulb_outline),
-                      title: Text('Choose images with good contrast'),
-                      subtitle: Text('Text should be readable on your background'),
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                    ListTile(
-                      leading: Icon(Icons.photo_size_select_actual),
-                      title: Text('Use appropriate image size'),
-                      subtitle: Text('Large images may slow down keyboard performance'),
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                    ListTile(
-                      leading: Icon(Icons.visibility),
-                      title: Text('Test your keyboard after applying'),
-                      subtitle: Text('Make sure keys are visible and usable'),
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                  ],
-                ),
-              ),
-            ),
+
           ],
         ),
       ),

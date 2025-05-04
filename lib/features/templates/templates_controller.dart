@@ -14,8 +14,13 @@ class TemplatesController extends GetxController {
   var templates = <TemplateModel>[].obs;
   var activeTemplateId = ''.obs;
   var isLoading = false.obs;
+    var selectedTemplateContent = ''.obs;
+    var selectedTemplate = ''.obs;
+    // void selectTemplate(String template) {
+    //   selectedTemplate.value = template;
+    // }
 
-  @override
+    @override
   void onInit() {
     super.onInit();
     loadTemplates();

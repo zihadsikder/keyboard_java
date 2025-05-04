@@ -9,7 +9,7 @@ import '../../services/storage_service.dart';
 class CreateTemplateController extends GetxController {
   final nameController = TextEditingController();
   final descriptionController = TextEditingController();
-  
+  var templateBody = ''.obs;
   var isLoading = false.obs;
   var templates = <TemplateModel>[].obs;
 

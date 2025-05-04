@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:keyboard_java/core/utils/constants/app_sizer.dart';
+import 'package:keyboard_java/features/settings/settings_controller.dart';
 
-import 'package:keyboard_java/screens/settings/settings_controller.dart';
-
-import '../../widgets/bottom_nav_bar.dart';
+import '../../core/common/widgets/custom_text.dart';
+import '../../core/utils/constants/app_colors.dart';
 
 class SettingsScreen extends GetView<SettingsController> {
   const SettingsScreen({super.key});
@@ -11,31 +12,31 @@ class SettingsScreen extends GetView<SettingsController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.backgroundLight,
       appBar: AppBar(
-        title: Text('Settings'),
+        automaticallyImplyLeading: false,
+        title: CustomText(text: 'Settings', fontWeight: FontWeight.w700),
         centerTitle: true,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back),
-          onPressed: () => Get.back(),
-        ),
+        backgroundColor: AppColors.backgroundLight,
       ),
       body: Obx(
             () => controller.isLoading.value
             ? Center(child: CircularProgressIndicator())
             : Container(
-          color: Color(0xFFF8F7F2), // Light cream background color
+          color: AppColors.backgroundLight, // Light cream background color
           child: Padding(
             padding: EdgeInsets.all(16),
             child: Card(
               elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(16.h),
               ),
               color: Colors.white,
               child: Padding(
                 padding: EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 36.h,
                   children: [
                     _buildSettingItem(
                       title: 'Auto Correct',
@@ -43,28 +44,27 @@ class SettingsScreen extends GetView<SettingsController> {
                       value: controller.settings.value.autoCorrect,
                       onChanged: controller.toggleAutoCorrect,
                     ),
-                    Divider(height: 32),
+
                     _buildSettingItem(
                       title: 'Quick prediction insert',
                       description: 'Tapping the spacebar will insert the middle prediction, even when you haven\'t entered',
                       value: controller.settings.value.quickPredictionInsert,
                       onChanged: controller.toggleQuickPrediction,
                     ),
-                    Divider(height: 32),
+
                     _buildSettingItem(
                       title: 'Number row',
                       description: 'Always show number row at the top of the keyboard',
                       value: controller.settings.value.showNumberRow,
                       onChanged: controller.toggleNumberRow,
                     ),
-                    Divider(height: 32),
+
                     _buildSettingItem(
                       title: 'Accented characters',
                       description: 'Long-press to see all available accents',
                       value: controller.settings.value.accentedCharacters,
                       onChanged: controller.toggleAccentedCharacters,
                     ),
-                    Divider(height: 32),
                     _buildSettingItem(
                       title: 'Long-press accents',
                       description: 'Long-press to see all available accents',
@@ -78,7 +78,7 @@ class SettingsScreen extends GetView<SettingsController> {
           ),
         ),
       ),
-      //bottomNavigationBar: BottomNavBar(currentIndex: 2),
+
     );
   }
 
@@ -95,31 +95,29 @@ class SettingsScreen extends GetView<SettingsController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                ),
+              CustomText(text: title,
+
+                fontWeight: FontWeight.w800,
+                color: Color(0xff556463),
               ),
-              SizedBox(height: 4),
-              Text(
-                description,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey[600],
-                ),
+              SizedBox(height: 4.h),
+              CustomText(text: description,
+                fontSize: 14.sp,
+                color: Color(0xff8A9594),
               ),
             ],
           ),
         ),
-        Switch(
-          value: value,
-          onChanged: onChanged,
-          activeColor: Colors.white,
-          activeTrackColor: Color(0xFFFF5C39),
-          inactiveThumbColor: Colors.white,
-          inactiveTrackColor: Colors.grey[300],
+        Transform.scale(
+          scale: 0.8,
+          child: Switch(
+            value: value,
+            onChanged: onChanged,
+            activeColor: Colors.white,
+            activeTrackColor: Color(0xFFFF5C39),
+            inactiveThumbColor: Colors.white,
+            inactiveTrackColor: Colors.grey[300],
+          ),
         ),
       ],
     );

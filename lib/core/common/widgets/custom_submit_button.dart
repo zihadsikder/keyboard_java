@@ -50,7 +50,7 @@ class CustomButton extends StatelessWidget {
             BoxShadow(
               color: Color(0xFFFE4F2D).withOpacity(0.54),
               offset: Offset(0, 5),
-              blurRadius: 25,
+              blurRadius: 12,
               spreadRadius: 0,
             ),
           ],
