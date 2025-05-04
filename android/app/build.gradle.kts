@@ -42,3 +42,7 @@ android {
 flutter {
     source = "../.."
 }
+dependencies {
+    implementation("androidx.recyclerview:recyclerview:1.2.1")
+    // Add other dependencies like this
+}

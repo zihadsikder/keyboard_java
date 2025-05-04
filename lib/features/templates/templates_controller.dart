@@ -10,21 +10,26 @@ import '../../services/storage_service.dart';
 class TemplatesController extends GetxController {
     final TextEditingController templateNameController = TextEditingController();
   final TextEditingController templateTEController = TextEditingController();
+    final TextEditingController nameController = TextEditingController();
+    final TextEditingController descriptionController = TextEditingController();
     var templateBody = ''.obs;
   var templates = <TemplateModel>[].obs;
   var activeTemplateId = ''.obs;
   var isLoading = false.obs;
     var selectedTemplateContent = ''.obs;
     var selectedTemplate = ''.obs;
-    // void selectTemplate(String template) {
-    //   selectedTemplate.value = template;
-    // }
 
     @override
   void onInit() {
     super.onInit();
     loadTemplates();
     loadActiveTemplate();
+    // Initialize the template body when text changes
+    descriptionController.addListener(() {
+      if (templateBody.value.isEmpty) {
+        templateBody.value = descriptionController.text;
+      }
+    });
   }
 
   Future<void> loadTemplates() async {
@@ -45,6 +50,47 @@ class TemplatesController extends GetxController {
     await StorageService.saveActiveTemplateId(id);
     await KeyboardService.setActiveTemplate(id);
   }
+
+    Future<bool> saveTemplate() async {
+      if (nameController.text.isEmpty) {
+        Get.snackbar(
+          'Error',
+          'Please enter a template name',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return false;
+      }
+
+      isLoading.value = true;
+      try {
+        final newTemplate = TemplateModel(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          name: nameController.text,
+          description: descriptionController.text,
+          createdAt: DateTime.now(),
+        );
+
+        // Add to the list
+        templates.add(newTemplate);
+
+        // Save to storage
+        await StorageService.saveTemplates(templates);
+
+        // Update the keyboard service
+        await KeyboardService.updateKeyboardTemplates(templates);
+
+        return true;
+      } catch (e) {
+        Get.snackbar(
+          'Error',
+          'Failed to save template: $e',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return false;
+      } finally {
+        isLoading.value = false;
+      }
+    }
 
   Future<void> deleteTemplate(String id) async {
     templates.removeWhere((template) => template.id == id);

@@ -14,5 +14,5 @@ abstract class Routes {
   static const TEMPLATES = '/templates';
   static const CREATE_TEMPLATE = '/create-template';
   static const CREATE_NEW_THEME = '/create-new-theme';
-  static const KEYBOARD_BACKGROUND = '/keyboard-background';
+  //static const KEYBOARD_BACKGROUND = '/keyboard-background';
 }

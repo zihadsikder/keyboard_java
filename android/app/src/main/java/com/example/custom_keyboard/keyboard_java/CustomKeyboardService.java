@@ -1,26 +1,29 @@
 package com.example.custom_keyboard.keyboard_java;
 
-// This will use the R class from the current package
-// Remove the import for R class
-// import com.example.custom_keyboard.keyboard_java.R;
-
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
 import android.inputmethodservice.InputMethodService;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.view.inputmethod.InputConnection;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -29,18 +32,12 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-// Remove the incorrect import
-// import com.example.custom_keyboard.R;
-
-// If that doesn't work, try this alternative:
-// import com.example.custom_keyboard.R;
-
-public class CustomKeyboardService extends InputMethodService implements View.OnClickListener {
+public class CustomKeyboardService extends InputMethodService implements View.OnClickListener, TemplateAdapter.TemplateClickListener {
     private static final String TAG = "CustomKeyboardService";
     public static final String ACTION_THEME_CHANGED = "com.example.custom_keyboard.keyboard_java.THEME_CHANGED";
-    public static final String ACTION_TEMPLATES_CHANGED = "com.example.custom_keyboard.keyboard_java.TEMPLATES_CHANGED";
-    public static final String ACTION_TEMPLATE_SELECTED = "com.example.custom_keyboard.keyboard_java.TEMPLATE_SELECTED";
-    public static final String ACTION_SETTINGS_CHANGED = "com.example.custom_keyboard.keyboard_java.SETTINGS_CHANGED";
+    public static final String ACTION_TEMPLATES_CHANGED = "com.example_keyboard.keyboard_java.TEMPLATES_CHANGED";
+    public static final String ACTION_TEMPLATE_SELECTED = "com.example_keyboard.keyboard_java.TEMPLATE_SELECTED";
+    public static final String ACTION_SETTINGS_CHANGED = "com.example_keyboard.keyboard_java.SETTINGS_CHANGED";
     private static final int KEYBOARD_LETTERS = 0;
     private static final int KEYBOARD_NUMBERS = 1;
     private static final int KEYBOARD_SYMBOLS = 2;
@@ -57,6 +54,14 @@ public class CustomKeyboardService extends InputMethodService implements View.On
     private String activeTemplateId = "";
     private BroadcastReceiver receiver;
 
+    // Template popup related fields
+    private View templatePopupView;
+    private WindowManager windowManager;
+    private boolean isTemplatePopupShowing = false;
+    private RecyclerView templateRecyclerView;
+    private TextView noTemplatesText;
+    private TemplateAdapter templateAdapter;
+
     private boolean autoCorrect = true;
     private boolean quickPredictionInsert = true;
     private boolean showNumberRow = false;
@@ -71,6 +76,9 @@ public class CustomKeyboardService extends InputMethodService implements View.On
         loadTemplates();
         loadActiveTemplateId();
         loadSettings();
+
+        // Initialize window manager for popup
+        windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
 
         // Register broadcast receiver for theme and template changes
         IntentFilter filter = new IntentFilter();
@@ -98,6 +106,11 @@ public class CustomKeyboardService extends InputMethodService implements View.On
                             // Reload templates
                             Log.d(TAG, "onReceive: Templates changed, reloading templates");
                             loadTemplates();
+                            // Update template popup if it's showing
+                            if (isTemplatePopupShowing && templateAdapter != null) {
+                                templateAdapter.updateTemplates(templates);
+                                updateNoTemplatesVisibility();
+                            }
                             break;
                         case ACTION_TEMPLATE_SELECTED:
                             // Update active template
@@ -120,6 +133,9 @@ public class CustomKeyboardService extends InputMethodService implements View.On
 
     @Override
     public void onDestroy() {
+        // Hide popup if showing
+        hideTemplatePopup();
+
         if (receiver != null) {
             unregisterReceiver(receiver);
         }
@@ -395,11 +411,43 @@ public class CustomKeyboardService extends InputMethodService implements View.On
         Log.d(TAG, "loadActiveTemplateId: Active template ID: " + activeTemplateId);
     }
 
+    // Add this method to the CustomKeyboardService class
+    private void applyBackgroundToView(View view) {
+        if (view == null) return;
+
+        // Apply theme colors
+        if (view instanceof ViewGroup) {
+            ViewGroup viewGroup = (ViewGroup) view;
+
+            // Set background color or image
+            if (preferences.hasBackgroundImage()) {
+                Drawable background = preferences.getBackgroundImage();
+                if (background != null) {
+                    viewGroup.setBackground(background);
+                }
+            } else {
+                viewGroup.setBackgroundColor(preferences.getBackgroundColor());
+            }
+
+            // Apply theme to all child views
+            for (int i = 0; i < viewGroup.getChildCount(); i++) {
+                View child = viewGroup.getChildAt(i);
+                if (child instanceof Button) {
+                    boolean isSpecial = isSpecialKey((Button) child);
+                    applyThemeToButton((Button) child, isSpecial);
+                } else if (child instanceof ViewGroup) {
+                    applyThemeToKeysInView(child);
+                }
+            }
+        }
+    }
+
+    // Update the applyTheme method to use the new applyBackgroundToView method
     private void applyTheme() {
         Log.d(TAG, "applyTheme: Applying theme to all views");
-        applyThemeToView(lettersView);
-        applyThemeToView(numbersView);
-        applyThemeToView(symbolsView);
+        applyBackgroundToView(lettersView);
+        applyBackgroundToView(numbersView);
+        applyBackgroundToView(symbolsView);
     }
 
     private void applyThemeToView(View keyboardView) {
@@ -538,7 +586,8 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             switchKeyboardLayout(KEYBOARD_NUMBERS);
             return;
         } else if (resourceName.equals("key_template")) {
-            insertActiveTemplate(inputConnection);
+            // Show template popup instead of directly inserting
+            showTemplatePopup();
             return;
         }
 
@@ -552,6 +601,96 @@ public class CustomKeyboardService extends InputMethodService implements View.On
         }
 
         inputConnection.commitText(text, 1);
+    }
+
+    private void showTemplatePopup() {
+        if (isTemplatePopupShowing) {
+            hideTemplatePopup();
+            return;
+        }
+
+        try {
+            // Inflate the template popup layout
+            LayoutInflater inflater = LayoutInflater.from(this);
+            int templatePopupLayoutId = getResourceId("template_popup_layout", "layout");
+            templatePopupView = inflater.inflate(templatePopupLayoutId, null);
+
+            // Find views
+            int templateRecyclerViewId = getResourceId("template_recycler_view", "id");
+            int noTemplatesTextId = getResourceId("no_templates_text", "id");
+
+            templateRecyclerView = templatePopupView.findViewById(templateRecyclerViewId);
+            noTemplatesText = templatePopupView.findViewById(noTemplatesTextId);
+
+            // Set up RecyclerView
+            templateRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+            templateAdapter = new TemplateAdapter(templates, this);
+            templateRecyclerView.setAdapter(templateAdapter);
+
+            // Update visibility of "no templates" message
+            updateNoTemplatesVisibility();
+
+            // Create layout parameters for the popup window
+            WindowManager.LayoutParams params = new WindowManager.LayoutParams(
+                    WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.WRAP_CONTENT,
+                    WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                    PixelFormat.TRANSLUCENT);
+
+            // Position the popup just above the keyboard
+            params.gravity = Gravity.BOTTOM;
+            params.y = 300; // Adjust this value to position properly
+
+            // Add the view to the window
+            windowManager.addView(templatePopupView, params);
+            isTemplatePopupShowing = true;
+
+            // Add click listener to dismiss when clicking outside the popup
+            templatePopupView.setOnClickListener(v -> hideTemplatePopup());
+
+            Log.d(TAG, "showTemplatePopup: Template popup shown");
+        } catch (Exception e) {
+            Log.e(TAG, "showTemplatePopup: Error showing template popup", e);
+        }
+    }
+
+    private void hideTemplatePopup() {
+        if (templatePopupView != null && isTemplatePopupShowing) {
+            try {
+                windowManager.removeView(templatePopupView);
+                isTemplatePopupShowing = false;
+                Log.d(TAG, "hideTemplatePopup: Template popup hidden");
+            } catch (Exception e) {
+                Log.e(TAG, "hideTemplatePopup: Error hiding template popup", e);
+            }
+        }
+    }
+
+    private void updateNoTemplatesVisibility() {
+        if (noTemplatesText != null) {
+            noTemplatesText.setVisibility(templates.isEmpty() ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    @Override
+    public void onTemplateClick(TemplateModel template) {
+        // Get input connection
+        InputConnection inputConnection = getCurrentInputConnection();
+        if (inputConnection != null) {
+            // Insert the template text
+            inputConnection.commitText(template.description, 1);
+
+            // Update template usage stats
+            SharedPreferences prefs = getSharedPreferences("KeyboardPrefs", Context.MODE_PRIVATE);
+            SharedPreferences.Editor editor = prefs.edit();
+            long totalTemplatesUsed = prefs.getLong("totalTemplatesUsed", 0);
+            editor.putLong("totalTemplatesUsed", totalTemplatesUsed + 1);
+            editor.apply();
+
+            // Hide the popup
+            hideTemplatePopup();
+        }
     }
 
     private void updateKeyPressStats() {
@@ -576,7 +715,7 @@ public class CustomKeyboardService extends InputMethodService implements View.On
         // Find the active template
         for (TemplateModel template : templates) {
             if (template.id.equals(activeTemplateId)) {
-                inputConnection.commitText(template.name, 1);
+                inputConnection.commitText(template.description, 1);
 
                 // Update template usage stats
                 SharedPreferences prefs = getSharedPreferences("KeyboardPrefs", Context.MODE_PRIVATE);
@@ -668,21 +807,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             }
         } catch (Exception e) {
             Log.e(TAG, "updateKeyboardLayout: Error updating keyboard layout", e);
-        }
-    }
-
-    // Inner class to represent a template model in Java
-    private static class TemplateModel {
-        String id;
-        String name;
-        String description;
-        String createdAt;
-
-        TemplateModel(String id, String name, String description, String createdAt) {
-            this.id = id;
-            this.name = name;
-            this.description = description;
-            this.createdAt = createdAt;
         }
     }
 }

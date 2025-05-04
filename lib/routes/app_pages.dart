@@ -10,9 +10,8 @@ import '../features/authentication/presentation/screens/otp_verification_screen.
 import '../features/authentication/presentation/screens/reset_password_screen.dart';
 import '../features/authentication/presentation/screens/sing_up_screen.dart';
 
-import '../features/create_template/create_template_binding.dart';
-import '../features/create_template/create_template_screen.dart';
-import '../features/create_theme/create_theme_screen.dart';
+import '../features/templates/create_template_screen.dart';
+import '../features/themes/create_theme_screen.dart';
 import '../features/home/home_binding.dart';
 import '../features/home/home_screen.dart';
 import '../features/settings/settings_binding.dart';
@@ -78,7 +77,6 @@ class AppPages {
     GetPage(
       name: Routes.CREATE_TEMPLATE,
       page: () => CreateTemplateScreen(),
-      binding: CreateTemplateBinding(),
     ),
     GetPage(
       name: Routes.SETTINGS,
@@ -89,9 +87,9 @@ class AppPages {
       name: Routes.HOW_TO_USE,
       page: () => HowToUseScreen(),
     ),
-    GetPage(
-      name: Routes.KEYBOARD_BACKGROUND,
-      page: () => KeyboardBackgroundScreen(),
-    ),
+    // GetPage(
+    //   name: Routes.KEYBOARD_BACKGROUND,
+    //   page: () => KeyboardBackgroundScreen(),
+    // ),
   ];
 }

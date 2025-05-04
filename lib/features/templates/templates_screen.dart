@@ -40,10 +40,8 @@ class TemplatesScreen extends GetView<TemplatesController> {
                 //   Get.toNamed(AppRoute.createTemplateScreen, arguments: '');
                 //
                 // },
-                //onTap: () => Get.toNamed(Routes.CREATE_TEMPLATE,arguments: ''),
-                onTap: (){
-                  Get.to(()=> KeyboardBackgroundScreen());
-                },
+                onTap: () => Get.toNamed(Routes.CREATE_TEMPLATE,arguments: ''),
+
                 child: Container(
                   margin: EdgeInsets.only(bottom: 36.h, top: 24.h),
                   padding: EdgeInsets.all(12),
