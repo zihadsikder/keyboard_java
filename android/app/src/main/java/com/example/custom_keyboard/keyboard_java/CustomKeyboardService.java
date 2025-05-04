@@ -45,7 +45,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
     private static final int KEYBOARD_NUMBERS = 1;
     private static final int KEYBOARD_SYMBOLS = 2;
 
-
     private int currentKeyboardLayout = KEYBOARD_LETTERS;
     private View lettersView;
     private View numbersView;
