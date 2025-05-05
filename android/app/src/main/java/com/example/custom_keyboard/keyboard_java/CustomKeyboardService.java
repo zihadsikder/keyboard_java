@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.graphics.PixelFormat;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.inputmethodservice.InputMethodService;
 import android.os.Handler;
@@ -15,6 +16,7 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.inputmethod.InputConnection;
@@ -38,18 +40,28 @@ public class CustomKeyboardService extends InputMethodService implements View.On
     public static final String ACTION_TEMPLATES_CHANGED = "com.example_keyboard.keyboard_java.TEMPLATES_CHANGED";
     public static final String ACTION_TEMPLATE_SELECTED = "com.example_keyboard.keyboard_java.TEMPLATE_SELECTED";
     public static final String ACTION_SETTINGS_CHANGED = "com.example_keyboard.keyboard_java.SETTINGS_CHANGED";
+
     private static final int KEYBOARD_LETTERS = 0;
     private static final int KEYBOARD_NUMBERS = 1;
     private static final int KEYBOARD_SYMBOLS = 2;
 
-    private int currentKeyboardLayout = KEYBOARD_LETTERS;
+    // Views
+    private View keyboardView;
     private View lettersView;
     private View numbersView;
     private View symbolsView;
-    private View keyboardView;
+
+    // Current keyboard layout
+    private int currentKeyboardLayout = KEYBOARD_LETTERS;
+
     private boolean isCapsLockOn = false;
     private boolean isSymbolsShown = false;
+    // Keyboard preferences
     private KeyboardPreferences preferences;
+
+    // Handler for UI updates
+    private final Handler handler = new Handler(Looper.getMainLooper());
+
     private List<TemplateModel> templates = new ArrayList<>();
     private String activeTemplateId = "";
     private BroadcastReceiver receiver;
@@ -86,6 +98,7 @@ public class CustomKeyboardService extends InputMethodService implements View.On
         filter.addAction(ACTION_TEMPLATES_CHANGED);
         filter.addAction(ACTION_TEMPLATE_SELECTED);
         filter.addAction(ACTION_SETTINGS_CHANGED);
+        filter.addAction("com.example.custom_keyboard.REFRESH_THEME");
 
         receiver = new BroadcastReceiver() {
             @Override
@@ -93,36 +106,41 @@ public class CustomKeyboardService extends InputMethodService implements View.On
                 String action = intent.getAction();
                 Log.d(TAG, "onReceive: Received action: " + action);
                 if (action != null) {
-                    switch (action) {
-                        case ACTION_THEME_CHANGED:
-                            // Reload theme preferences and update UI
-                            Log.d(TAG, "onReceive: Theme changed, reloading preferences");
-                            preferences = new KeyboardPreferences(CustomKeyboardService.this);
-                            if (keyboardView != null) {
-                                applyTheme();
-                            }
-                            break;
-                        case ACTION_TEMPLATES_CHANGED:
-                            // Reload templates
-                            Log.d(TAG, "onReceive: Templates changed, reloading templates");
-                            loadTemplates();
-                            // Update template popup if it's showing
-                            if (isTemplatePopupShowing && templateAdapter != null) {
-                                templateAdapter.updateTemplates(templates);
-                                updateNoTemplatesVisibility();
-                            }
-                            break;
-                        case ACTION_TEMPLATE_SELECTED:
-                            // Update active template
-                            Log.d(TAG, "onReceive: Template selected");
-                            activeTemplateId = intent.getStringExtra("templateId");
-                            break;
-                        case ACTION_SETTINGS_CHANGED:
-                            // Reload settings and update UI
-                            Log.d(TAG, "onReceive: Settings changed, reloading settings");
-                            loadSettings();
-                            updateKeyboardLayout();
-                            break;
+                    if (action.equals("com.example.custom_keyboard.REFRESH_THEME")) {
+                        Log.d(TAG, "onReceive: Theme change broadcast received");
+                        refreshTheme();
+                    } else {
+                        switch (action) {
+                            case ACTION_THEME_CHANGED:
+                                // Reload theme preferences and update UI
+                                Log.d(TAG, "onReceive: Theme changed, reloading preferences");
+                                preferences = new KeyboardPreferences(CustomKeyboardService.this);
+                                if (keyboardView != null) {
+                                    applyTheme();
+                                }
+                                break;
+                            case ACTION_TEMPLATES_CHANGED:
+                                // Reload templates
+                                Log.d(TAG, "onReceive: Templates changed, reloading templates");
+                                loadTemplates();
+                                // Update template popup if it's showing
+                                if (isTemplatePopupShowing && templateAdapter != null) {
+                                    templateAdapter.updateTemplates(templates);
+                                    updateNoTemplatesVisibility();
+                                }
+                                break;
+                            case ACTION_TEMPLATE_SELECTED:
+                                // Update active template
+                                Log.d(TAG, "onReceive: Template selected");
+                                activeTemplateId = intent.getStringExtra("templateId");
+                                break;
+                            case ACTION_SETTINGS_CHANGED:
+                                // Reload settings and update UI
+                                Log.d(TAG, "onReceive: Settings changed, reloading settings");
+                                loadSettings();
+                                updateKeyboardLayout();
+                                break;
+                        }
                     }
                 }
             }
@@ -145,6 +163,15 @@ public class CustomKeyboardService extends InputMethodService implements View.On
     @Override
     public View onCreateInputView() {
         Log.d(TAG, "onCreateInputView: Creating input view");
+
+        // Create a container for the keyboard
+        LinearLayout container = new LinearLayout(this);
+        container.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        ));
+        container.setOrientation(LinearLayout.VERTICAL);
+
         // Inflate all keyboard layouts
         try {
             int keyboardLayoutId = getResourceId("keyboard_layout", "layout");
@@ -152,21 +179,21 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             int keyboardLayoutSymbolsId = getResourceId("keyboard_layout_symbols", "layout");
 
             if (keyboardLayoutId != 0) {
-                lettersView = LayoutInflater.from(this).inflate(keyboardLayoutId, null);
+                lettersView = LayoutInflater.from(this).inflate(keyboardLayoutId, container, false);
             } else {
                 Log.e(TAG, "onCreateInputView: Could not find keyboard_layout resource");
                 lettersView = new LinearLayout(this);
             }
 
             if (keyboardLayoutNumbersId != 0) {
-                numbersView = LayoutInflater.from(this).inflate(keyboardLayoutNumbersId, null);
+                numbersView = LayoutInflater.from(this).inflate(keyboardLayoutNumbersId, container, false);
             } else {
                 Log.e(TAG, "onCreateInputView: Could not find keyboard_layout_numbers resource");
                 numbersView = new LinearLayout(this);
             }
 
             if (keyboardLayoutSymbolsId != 0) {
-                symbolsView = LayoutInflater.from(this).inflate(keyboardLayoutSymbolsId, null);
+                symbolsView = LayoutInflater.from(this).inflate(keyboardLayoutSymbolsId, container, false);
             } else {
                 Log.e(TAG, "onCreateInputView: Could not find keyboard_layout_symbols resource");
                 symbolsView = new LinearLayout(this);
@@ -194,7 +221,10 @@ public class CustomKeyboardService extends InputMethodService implements View.On
         // Set the current view
         keyboardView = getCurrentKeyboardView();
 
-        return keyboardView;
+        // Add the current keyboard view to the container
+        container.addView(keyboardView);
+
+        return container;
     }
 
     private View getCurrentKeyboardView() {
@@ -220,13 +250,99 @@ public class CustomKeyboardService extends InputMethodService implements View.On
 
         currentKeyboardLayout = layout;
         keyboardView = getCurrentKeyboardView();
-        setInputView(keyboardView);
+
+        // Create a new container and add the current keyboard view
+        LinearLayout container = new LinearLayout(this);
+        container.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        ));
+        container.setOrientation(LinearLayout.VERTICAL);
+
+        // Apply theme to the current view
+        applyThemeToView(keyboardView);
+
+        // Add the current keyboard view to the container
+        container.addView(keyboardView);
+
+        // Set the container as the input view
+        setInputView(container);
     }
 
-    // Add these methods to set click listeners for each layout
+    // Helper method to get resource ID by name and type
     private int getResourceId(String name, String type) {
         return getResources().getIdentifier(name, type, getPackageName());
     }
+
+    private void refreshTheme() {
+        Log.d(TAG, "refreshTheme: Refreshing theme");
+
+        // Re-initialize keyboard preferences to ensure we have the latest settings
+        preferences = new KeyboardPreferences(this);
+
+        // Apply theme to all layouts
+        applyThemeToView(lettersView);
+        applyThemeToView(numbersView);
+        applyThemeToView(symbolsView);
+
+        Log.d(TAG, "refreshTheme: Theme refreshed");
+    }
+
+    private void applyTheme() {
+        Log.d(TAG, "applyTheme: Applying theme to all views");
+        applyThemeToView(lettersView);
+        applyThemeToView(numbersView);
+        applyThemeToView(symbolsView);
+    }
+
+    private void applyThemeToView(View keyboardView) {
+        if (keyboardView == null) {
+            Log.e(TAG, "applyThemeToView: View is null");
+            return;
+        }
+
+        try {
+            // Ensure the view has layout parameters
+            if (keyboardView.getLayoutParams() == null) {
+                keyboardView.setLayoutParams(new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                ));
+            }
+
+            // Apply background color first
+            int backgroundColor = preferences.getBackgroundColor();
+            Log.d(TAG, "applyThemeToView: Setting background color: " + backgroundColor);
+            keyboardView.setBackgroundColor(backgroundColor);
+
+            // If we have a background image, set it
+            if (preferences.hasBackgroundImage()) {
+                try {
+                    Log.d(TAG, "applyThemeToView: Setting background image");
+                    Drawable background = preferences.getBackgroundImage();
+                    if (background != null) {
+                        // Set the background image
+                        keyboardView.setBackground(background);
+
+                        // Log the dimensions of the view for debugging
+                        keyboardView.post(() -> {
+                            Log.d(TAG, "applyThemeToView: Keyboard view dimensions: " +
+                                    keyboardView.getWidth() + "x" + keyboardView.getHeight());
+                        });
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "applyThemeToView: Error setting background image", e);
+                }
+            }
+
+            // Apply theme to all keys in the view
+            applyThemeToKeysInView(keyboardView);
+        } catch (Exception e) {
+            Log.e(TAG, "applyThemeToView: Error applying theme", e);
+        }
+    }
+
+    // Rest of your methods remain the same...
 
     private void setLettersKeyClickListeners() {
         try {
@@ -321,6 +437,9 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             setButtonClickListener(numbersView, getResourceId("key_backspace_num", "id"));
             setButtonClickListener(numbersView, getResourceId("key_enter_num", "id"));
 
+            Log.d(TAG, "setNumbersKeyClickListeners: Listeners set " + "id");
+
+
             Log.d(TAG, "setNumbersKeyClickListeners: Listeners set successfully");
         } catch (Exception e) {
             Log.e(TAG, "setNumbersKeyClickListeners: Error setting listeners", e);
@@ -411,7 +530,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
         Log.d(TAG, "loadActiveTemplateId: Active template ID: " + activeTemplateId);
     }
 
-    // Add this method to the CustomKeyboardService class
     private void applyBackgroundToView(View view) {
         if (view == null) return;
 
@@ -439,49 +557,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
                     applyThemeToKeysInView(child);
                 }
             }
-        }
-    }
-
-    // Update the applyTheme method to use the new applyBackgroundToView method
-    private void applyTheme() {
-        Log.d(TAG, "applyTheme: Applying theme to all views");
-        applyBackgroundToView(lettersView);
-        applyBackgroundToView(numbersView);
-        applyBackgroundToView(symbolsView);
-    }
-
-    private void applyThemeToView(View keyboardView) {
-        if (keyboardView == null) {
-            Log.e(TAG, "applyThemeToView: View is null");
-            return;
-        }
-
-        try {
-            // Get the parent layout
-            LinearLayout keyboardLayout = (LinearLayout) keyboardView;
-
-            // Apply background color
-            int backgroundColor = preferences.getBackgroundColor();
-            Log.d(TAG, "applyThemeToView: Setting background color: " + backgroundColor);
-            keyboardLayout.setBackgroundColor(backgroundColor);
-
-            // If we have a background image, set it
-            if (preferences.hasBackgroundImage()) {
-                try {
-                    Log.d(TAG, "applyThemeToView: Setting background image");
-                    Drawable background = preferences.getBackgroundImage();
-                    if (background != null) {
-                        keyboardLayout.setBackground(background);
-                    }
-                } catch (Exception e) {
-                    Log.e(TAG, "applyThemeToView: Error setting background image", e);
-                }
-            }
-
-            // Apply theme to all keys in the view
-            applyThemeToKeysInView(keyboardView);
-        } catch (Exception e) {
-            Log.e(TAG, "applyThemeToView: Error applying theme", e);
         }
     }
 

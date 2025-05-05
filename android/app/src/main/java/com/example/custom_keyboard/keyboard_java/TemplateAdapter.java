@@ -18,6 +18,12 @@ public class TemplateAdapter extends RecyclerView.Adapter<TemplateAdapter.Templa
     private Context context;
 
     public interface TemplateClickListener {
+        void onCreate();
+
+        void onDestroy();
+
+        View onCreateInputView();
+
         void onTemplateClick(TemplateModel template);
     }
 
