@@ -57,7 +57,7 @@ class ThemesController extends GetxController {
         source: ImageSource.gallery,
         imageQuality: 80, // Reduce image quality to save memory
         maxWidth: 1000,   // Limit width to reduce file size
-        maxHeight: 800,  // Limit height to reduce file size
+        maxHeight: 1000,  // Limit height to reduce file size
       );
 
       if (image != null) {
@@ -80,7 +80,7 @@ class ThemesController extends GetxController {
         source: ImageSource.camera,
         imageQuality: 80,
         maxWidth: 1000,
-        maxHeight: 800,
+        maxHeight: 1000,
       );
 
       if (image != null) {
@@ -146,7 +146,6 @@ class ThemesController extends GetxController {
       isLoading.value = false;
     }
   }
-
   Future<void> setActiveTheme(String id) async {
     isLoading.value = true;
     try {
@@ -157,13 +156,21 @@ class ThemesController extends GetxController {
       final theme = themes.firstWhere((t) => t.id == id);
 
       // Update the keyboard theme
-      await KeyboardService.updateKeyboardTheme(theme);
+      final success = await KeyboardService.updateKeyboardTheme(theme);
 
-      Get.snackbar(
-        'Theme Applied',
-        'The selected theme has been applied to your keyboard',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      if (success) {
+        Get.snackbar(
+          'Theme Applied',
+          'The selected theme has been applied to your keyboard',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      } else {
+        Get.snackbar(
+          'Warning',
+          'Theme was saved but may not be applied immediately. Try restarting the keyboard.',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
     } catch (e) {
       print('Error setting active theme: $e');
       Get.snackbar(
@@ -175,6 +182,7 @@ class ThemesController extends GetxController {
       isLoading.value = false;
     }
   }
+
 
   Future<void> addTheme(KeyboardThemeModel theme) async {
     themes.add(theme);
@@ -244,6 +252,9 @@ class ThemesController extends GetxController {
 
       // Save to storage
       await StorageService.saveThemes(themes);
+
+      // Apply the new theme immediately
+      await setActiveTheme(newTheme.id);
 
       return true;
     } catch (e) {

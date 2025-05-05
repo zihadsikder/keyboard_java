@@ -1,27 +1,23 @@
-<?xml version="1.0" encoding="utf-8"?>
+<!-- res/layout/template_item.xml -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="@drawable/bg_template_item"
-    android:padding="12dp"
-    android:layout_marginBottom="8dp">
+    android:padding="16dp">
 
     <TextView
-        android:id="@+id/template_title"
-        android:layout_width="match_parent"
+        android:id="@+id/template_name"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:textColor="#333333"
-        android:layout_marginBottom="4dp" />
+        android:text="Template Name"
+        android:textSize="18sp"
+        android:textStyle="bold" />
 
     <TextView
-        android:id="@+id/template_content"
-        android:layout_width="match_parent"
+        android:id="@+id/template_description"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="12sp"
-        android:textColor="#666666"
-        android:maxLines="2"
-        android:ellipsize="end" />
+        android:text="Template Description"
+        android:textSize="14sp" />
+
 </LinearLayout>

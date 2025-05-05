@@ -22,7 +22,7 @@ class BottomNavController extends GetxController {
   }
 
   final List<Widget> screens =  [
-    ThemesScreen(),
+    ThemeScreen(),
     TemplatesScreen(),
     SettingsScreen(),
     const ProfileScreen(),

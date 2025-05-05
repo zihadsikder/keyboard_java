@@ -4,7 +4,6 @@ import 'package:keyboard_java/models/template_model.dart';
 import 'dart:convert';
 import 'package:image_picker/image_picker.dart';
 
-import '../models/setting_model.dart';
 
 class KeyboardService {
   static const MethodChannel _channel = MethodChannel('com.example.custom_keyboard/keyboard');
@@ -20,6 +19,16 @@ class KeyboardService {
       return false;
     }
   }
+  // Open keyboard settings
+  static Future<void> openKeyboardSettings() async {
+    await _channel.invokeMethod('openKeyboardSettings');
+  }
+
+  // Open overlay settings
+  static Future<void> openOverlaySettings() async {
+    await _channel.invokeMethod('openOverlaySettings');
+  }
+
 
   // Method to open Android's input method settings
   static Future<void> openInputMethodSettings() async {
@@ -30,24 +39,29 @@ class KeyboardService {
     }
   }
 
-  // Method to update keyboard theme
-  static Future<void> updateKeyboardTheme(KeyboardThemeModel theme) async {
+
+  // Update keyboard theme
+  static Future<bool> updateKeyboardTheme(KeyboardThemeModel theme) async {
     try {
-      await _channel.invokeMethod('updateKeyboardTheme', {
-        'id': theme.id,
+      print('Updating keyboard theme: ${theme.name}');
+      final result = await _channel.invokeMethod('saveTheme', {
         'name': theme.name,
-        'backgroundColor': theme.backgroundColor.value,
-        'keyColor': theme.keyColor.value,
-        'textColor': theme.textColor.value,
-        'specialKeyColor': theme.specialKeyColor.value,
-        'specialKeyTextColor': theme.specialKeyTextColor.value,
+        'backgroundColor': _colorToHex(theme.backgroundColor),
+        'keyColor': _colorToHex(theme.keyColor),
+        'textColor': _colorToHex(theme.textColor),
+        'specialKeyColor': _colorToHex(theme.specialKeyColor),
+        'specialKeyTextColor': _colorToHex(theme.specialKeyTextColor),
       });
-    } on PlatformException catch (e) {
-      print("Failed to update keyboard theme: ${e.message}");
-      throw e;
+
+      // Force a refresh of the keyboard service
+      await _channel.invokeMethod('forceKeyboardRefresh');
+
+      return result ?? false;
+    } catch (e) {
+      print('Error updating keyboard theme: $e');
+      return false;
     }
   }
-
   // Method to set keyboard background image
   static Future<void> setKeyboardBackgroundImage(XFile imageFile) async {
     try {
@@ -106,14 +120,56 @@ class KeyboardService {
       print("Failed to set active template: ${e.message}");
     }
   }
+  // Save theme
+  // static Future<bool> saveTheme({
+  //   required String name,
+  //   required String backgroundColor,
+  //   required String keyColor,
+  //   required String textColor,
+  //   required String specialKeyColor,
+  //   required String specialKeyTextColor,
+  // }) async {
+  //   try {
+  //     final result = await _channel.invokeMethod('saveTheme', {
+  //       'name': name,
+  //       'backgroundColor': backgroundColor,
+  //       'keyColor': keyColor,
+  //       'textColor': textColor,
+  //       'specialKeyColor': specialKeyColor,
+  //       'specialKeyTextColor': specialKeyTextColor,
+  //     });
+  //     return result ?? false;
+  //   } catch (e) {
+  //     print('Error saving theme: $e');
+  //     return false;
+  //   }
+  // }
+  // Update keyboard settings
+  // static Future<bool> updateKeyboardSettings({
+  //   required String backgroundColor,
+  //   required String keyColor,
+  //   required String textColor,
+  //   required String specialKeyColor,
+  //   required String specialKeyTextColor,
+  // }) async {
+  //   try {
+  //     final result = await _channel.invokeMethod('updateKeyboardSettings', {
+  //       'backgroundColor': backgroundColor,
+  //       'keyColor': keyColor,
+  //       'textColor': textColor,
+  //       'specialKeyColor': specialKeyColor,
+  //       'specialKeyTextColor': specialKeyTextColor,
+  //     });
+  //     return result ?? false;
+  //   } catch (e) {
+  //     print('Error updating keyboard settings: $e');
+  //     return false;
+  //   }
+  // }
 
-  // Method to update keyboard settings
-  static Future<void> updateKeyboardSettings(KeyboardSettingsModel settings) async {
-    try {
-      await _channel.invokeMethod('updateKeyboardSettings', settings.toJson());
-    } on PlatformException catch (e) {
-      print("Failed to update keyboard settings: ${e.message}");
-    }
+  // Helper method to convert Color to hex string
+  static String _colorToHex(Color color) {
+    return '#${color.value.toRadixString(16).padLeft(8, '0').substring(2)}';
   }
 
   // Method to get keyboard usage statistics
@@ -124,6 +180,27 @@ class KeyboardService {
     } on PlatformException catch (e) {
       print("Failed to get keyboard stats: ${e.message}");
       return {};
+    }
+  }
+  // Set active theme
+  static Future<bool> setActiveTheme(String themeName) async {
+    try {
+      final result = await _channel.invokeMethod('setActiveTheme', themeName);
+      return result ?? false;
+    } catch (e) {
+      print('Error setting active theme: $e');
+      return false;
+    }
+  }
+
+  // Get active theme
+  static Future<String> getActiveTheme() async {
+    try {
+      final result = await _channel.invokeMethod('getActiveTheme');
+      return result ?? 'Default';
+    } catch (e) {
+      print('Error getting active theme: $e');
+      return 'Default';
     }
   }
 

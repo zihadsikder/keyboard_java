@@ -1,15 +1,15 @@
 package com.example.custom_keyboard.keyboard_java;
 
 public class TemplateModel {
-    String id;
-    String name;
-    String description;
-    String createdAt;
+    public String id;
+    public String name;
+    public String description;
+    public String created_at;
 
-    public TemplateModel(String id, String name, String description, String createdAt) {
+    public TemplateModel(String id, String name, String description, String created_at) {
         this.id = id;
         this.name = name;
         this.description = description;
-        this.createdAt = createdAt;
+        this.created_at = created_at;
     }
 }

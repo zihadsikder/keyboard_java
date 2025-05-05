@@ -13,48 +13,30 @@ class StorageService {
   static const String ACTIVE_THEME_KEY = 'active_theme';
   static const String ACTIVE_TEMPLATE_KEY = 'active_template';
   static const String KEYBOARD_SETTINGS_KEY = 'keyboard_settings';
+  static const String ACTIVE_THEME_ID_KEY = 'active_theme_id';
 
-  // Save themes to local storage
+  // Save themes to SharedPreferences
   static Future<void> saveThemes(List<KeyboardThemeModel> themes) async {
     final prefs = await SharedPreferences.getInstance();
-    final List<Map<String, dynamic>> themesJson = themes.map((theme) => {
-      'id': theme.id,
-      'name': theme.name,
-      'backgroundColor': theme.backgroundColor.value,
-      'keyColor': theme.keyColor.value,
-      'textColor': theme.textColor.value,
-      'specialKeyColor': theme.specialKeyColor.value,
-      'specialKeyTextColor': theme.specialKeyTextColor.value,
-    }).toList();
-    
-    await prefs.setString(THEMES_KEY, jsonEncode(themesJson));
+    final themeJsonList = themes.map((theme) => jsonEncode(theme.toJson())).toList();
+    await prefs.setStringList(THEMES_KEY, themeJsonList);
   }
 
-  // Load themes from local storage
+  // Load themes from SharedPreferences
   static Future<List<KeyboardThemeModel>> loadThemes() async {
     final prefs = await SharedPreferences.getInstance();
-    final String? themesString = prefs.getString(THEMES_KEY);
-    
-    if (themesString == null || themesString.isEmpty) {
+    final themeJsonList = prefs.getStringList(THEMES_KEY);
+
+    if (themeJsonList == null || themeJsonList.isEmpty) {
+      // Return default themes if none are saved
       return _getDefaultThemes();
     }
-    
-    try {
-      final List<dynamic> themesJson = jsonDecode(themesString);
-      return themesJson.map((json) => KeyboardThemeModel(
-        id: json['id'],
-        name: json['name'],
-        backgroundColor: Color(json['backgroundColor']),
-        keyColor: Color(json['keyColor']),
-        textColor: Color(json['textColor']),
-        specialKeyColor: Color(json['specialKeyColor']),
-        specialKeyTextColor: Color(json['specialKeyTextColor']),
-      )).toList();
-    } catch (e) {
-      print('Error loading themes: $e');
-      return _getDefaultThemes();
-    }
+
+    return themeJsonList
+        .map((themeJson) => KeyboardThemeModel.fromJson(jsonDecode(themeJson)))
+        .toList();
   }
+
 
   // Save templates to local storage
   static Future<void> saveTemplates(List<TemplateModel> templates) async {
@@ -83,15 +65,15 @@ class StorageService {
   }
 
   // Save active theme ID
-  static Future<void> saveActiveThemeId(String themeId) async {
+  static Future<void> saveActiveThemeId(String id) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(ACTIVE_THEME_KEY, themeId);
+    await prefs.setString(ACTIVE_THEME_ID_KEY, id);
   }
 
   // Get active theme ID
   static Future<String> getActiveThemeId() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(ACTIVE_THEME_KEY) ?? 'light'; // Default to light theme
+    return prefs.getString(ACTIVE_THEME_ID_KEY) ?? _getDefaultThemes().first.id;
   }
 
   // Save active template ID
@@ -128,12 +110,13 @@ class StorageService {
       return KeyboardSettingsModel(); // Return default settings on error
     }
   }
-  // Default themes
+
+// Get default themes
   static List<KeyboardThemeModel> _getDefaultThemes() {
     return [
       KeyboardThemeModel(
-        id: 'light',
-        name: 'Light',
+        id: 'default',
+        name: 'Default',
         backgroundColor: Color(0xFFEEEEEE),
         keyColor: Colors.white,
         textColor: Colors.black,
@@ -143,19 +126,19 @@ class StorageService {
       KeyboardThemeModel(
         id: 'dark',
         name: 'Dark',
-        backgroundColor: Color(0xFF1E1E1E),
-        keyColor: Color(0xFF2D2D2D),
+        backgroundColor: Color(0xFF121212),
+        keyColor: Color(0xFF333333),
         textColor: Colors.white,
-        specialKeyColor: Color(0xFF3D3D3D),
+        specialKeyColor: Color(0xFF555555),
         specialKeyTextColor: Colors.white,
       ),
       KeyboardThemeModel(
         id: 'orange',
         name: 'Orange',
-        backgroundColor: Color(0xFF5A2C00),
-        keyColor: Color(0xFFFF5C39),
+        backgroundColor: Color(0xFF5E2C04),
+        keyColor: Color(0xFFFF7043),
         textColor: Colors.white,
-        specialKeyColor: Color(0xFF8A4500),
+        specialKeyColor: Color(0xFF5E2C04),
         specialKeyTextColor: Colors.white,
       ),
     ];

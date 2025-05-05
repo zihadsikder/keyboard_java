@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../features/themes/themes_controller.dart';
@@ -18,6 +19,13 @@ class KeyboardPreview extends GetView<ThemesController> {
         height: 200,
         decoration: BoxDecoration(
           color: theme.backgroundColor,
+          image: controller.useBackgroundImage.value && isActive && controller.imagePath.value.isNotEmpty
+              ? DecorationImage(
+            image: FileImage(File(controller.imagePath.value)),
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
+          )
+              : null,
           borderRadius: BorderRadius.circular(8),
           boxShadow: isActive
               ? [
@@ -29,26 +37,6 @@ class KeyboardPreview extends GetView<ThemesController> {
           ]
               : [],
         ),
-        // decoration: BoxDecoration(
-        //   color: theme.backgroundColor,
-        //   image: controller.useBackgroundImage.value
-        //       ? DecorationImage(
-        //     image: FileImage(File(controller.imagePath.value)),
-        //     fit: BoxFit.cover,  // Use BoxFit.cover to fill the space without stretching
-        //     alignment: Alignment.center,
-        //   )
-        //       : null,
-        //   borderRadius: BorderRadius.circular(8),
-        //   boxShadow: isActive
-        //       ? [
-        //     BoxShadow(
-        //       color: Color(0x33FF5C39),
-        //       blurRadius: 10,
-        //       offset: Offset(0, 4),
-        //     )
-        //   ]
-        //       : [],
-        // ),
         child: Stack(
           children: [
             // This will show the keyboard layout
