@@ -1,4 +1,4 @@
-import 'dart:ui'; // Required for Color
+import 'package:flutter/material.dart';
 
 class KeyboardSettingsModel {
   bool autoCorrect;
@@ -6,13 +6,11 @@ class KeyboardSettingsModel {
   bool showNumberRow;
   bool accentedCharacters;
   bool longPressAccents;
-
-  // Add theme-related properties
   Color? backgroundColor;
   Color? keyColor;
+  Color? textColor;
   Color? specialKeyColor;
   Color? specialKeyTextColor;
-  Color? textColor; // Add this line
 
   KeyboardSettingsModel({
     this.autoCorrect = true,
@@ -22,26 +20,12 @@ class KeyboardSettingsModel {
     this.longPressAccents = false,
     this.backgroundColor,
     this.keyColor,
+    this.textColor,
     this.specialKeyColor,
     this.specialKeyTextColor,
-    this.textColor, // Add this line
   });
 
-  Map<String, dynamic> toJson() {
-    return {
-      'autoCorrect': autoCorrect,
-      'quickPredictionInsert': quickPredictionInsert,
-      'showNumberRow': showNumberRow,
-      'accentedCharacters': accentedCharacters,
-      'longPressAccents': longPressAccents,
-      'backgroundColor': backgroundColor?.value ?? 0xFFEEEEEE,
-      'keyColor': keyColor?.value ?? 0xFFFFFFFF,
-      'specialKeyColor': specialKeyColor?.value ?? 0xFFDDDDDD,
-      'specialKeyTextColor': specialKeyTextColor?.value ?? 0xFF000000,
-      'textColor': textColor?.value ?? 0xFF000000, // Add this line
-    };
-  }
-
+  // Convert from JSON
   factory KeyboardSettingsModel.fromJson(Map<String, dynamic> json) {
     return KeyboardSettingsModel(
       autoCorrect: json['autoCorrect'] ?? true,
@@ -49,11 +33,64 @@ class KeyboardSettingsModel {
       showNumberRow: json['showNumberRow'] ?? false,
       accentedCharacters: json['accentedCharacters'] ?? true,
       longPressAccents: json['longPressAccents'] ?? false,
-      backgroundColor: json['backgroundColor'] != null ? Color(json['backgroundColor']) : null,
-      keyColor: json['keyColor'] != null ? Color(json['keyColor']) : null,
-      specialKeyColor: json['specialKeyColor'] != null ? Color(json['specialKeyColor']) : null,
-      specialKeyTextColor: json['specialKeyTextColor'] != null ? Color(json['specialKeyTextColor']) : null,
-      textColor: json['textColor'] != null ? Color(json['textColor']) : null, // Add this line
+      backgroundColor: json['backgroundColor'] != null
+          ? Color(int.parse(json['backgroundColor'], radix: 16))
+          : null,
+      keyColor: json['keyColor'] != null
+          ? Color(int.parse(json['keyColor'], radix: 16))
+          : null,
+      textColor: json['textColor'] != null
+          ? Color(int.parse(json['textColor'], radix: 16))
+          : null,
+      specialKeyColor: json['specialKeyColor'] != null
+          ? Color(int.parse(json['specialKeyColor'], radix: 16))
+          : null,
+      specialKeyTextColor: json['specialKeyTextColor'] != null
+          ? Color(int.parse(json['specialKeyTextColor'], radix: 16))
+          : null,
+    );
+  }
+
+  // Convert to JSON
+  Map<String, dynamic> toJson() {
+    return {
+      'autoCorrect': autoCorrect,
+      'quickPredictionInsert': quickPredictionInsert,
+      'showNumberRow': showNumberRow,
+      'accentedCharacters': accentedCharacters,
+      'longPressAccents': longPressAccents,
+      'backgroundColor': backgroundColor?.value.toRadixString(16),
+      'keyColor': keyColor?.value.toRadixString(16),
+      'textColor': textColor?.value.toRadixString(16),
+      'specialKeyColor': specialKeyColor?.value.toRadixString(16),
+      'specialKeyTextColor': specialKeyTextColor?.value.toRadixString(16),
+    };
+  }
+
+  // Create a copy with updated values
+  KeyboardSettingsModel copyWith({
+    bool? autoCorrect,
+    bool? quickPredictionInsert,
+    bool? showNumberRow,
+    bool? accentedCharacters,
+    bool? longPressAccents,
+    Color? backgroundColor,
+    Color? keyColor,
+    Color? textColor,
+    Color? specialKeyColor,
+    Color? specialKeyTextColor,
+  }) {
+    return KeyboardSettingsModel(
+      autoCorrect: autoCorrect ?? this.autoCorrect,
+      quickPredictionInsert: quickPredictionInsert ?? this.quickPredictionInsert,
+      showNumberRow: showNumberRow ?? this.showNumberRow,
+      accentedCharacters: accentedCharacters ?? this.accentedCharacters,
+      longPressAccents: longPressAccents ?? this.longPressAccents,
+      backgroundColor: backgroundColor ?? this.backgroundColor,
+      keyColor: keyColor ?? this.keyColor,
+      textColor: textColor ?? this.textColor,
+      specialKeyColor: specialKeyColor ?? this.specialKeyColor,
+      specialKeyTextColor: specialKeyTextColor ?? this.specialKeyTextColor,
     );
   }
 }

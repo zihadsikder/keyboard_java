@@ -111,38 +111,7 @@ class StorageService {
     }
   }
 
-// Get default themes
-  static List<KeyboardThemeModel> _getDefaultThemes() {
-    return [
-      KeyboardThemeModel(
-        id: 'default',
-        name: 'Default',
-        backgroundColor: Color(0xFFEEEEEE),
-        keyColor: Colors.white,
-        textColor: Colors.black,
-        specialKeyColor: Color(0xFFDDDDDD),
-        specialKeyTextColor: Colors.black,
-      ),
-      KeyboardThemeModel(
-        id: 'dark',
-        name: 'Dark',
-        backgroundColor: Color(0xFF121212),
-        keyColor: Color(0xFF333333),
-        textColor: Colors.white,
-        specialKeyColor: Color(0xFF555555),
-        specialKeyTextColor: Colors.white,
-      ),
-      KeyboardThemeModel(
-        id: 'orange',
-        name: 'Orange',
-        backgroundColor: Color(0xFF5E2C04),
-        keyColor: Color(0xFFFF7043),
-        textColor: Colors.white,
-        specialKeyColor: Color(0xFF5E2C04),
-        specialKeyTextColor: Colors.white,
-      ),
-    ];
-  }
+
 
   // Default templates
   static List<TemplateModel> _getDefaultTemplates() {
@@ -188,6 +157,39 @@ class StorageService {
         name: 'That was a genuine LOL moment...',
         description: 'Template for explanations',
         createdAt: DateTime.now(),
+      ),
+    ];
+  }
+
+  // Get default themes
+  static List<KeyboardThemeModel> _getDefaultThemes() {
+    return [
+      KeyboardThemeModel(
+        id: 'default',
+        name: 'Default',
+        backgroundColor: Color(0xFFEEEEEE),
+        keyColor: Colors.white,
+        textColor: Colors.black,
+        specialKeyColor: Color(0xFFDDDDDD),
+        specialKeyTextColor: Colors.black,
+      ),
+      KeyboardThemeModel(
+        id: 'dark',
+        name: 'Dark',
+        backgroundColor: Color(0xFF121212),
+        keyColor: Color(0xFF333333),
+        textColor: Colors.white,
+        specialKeyColor: Color(0xFF555555),
+        specialKeyTextColor: Colors.white,
+      ),
+      KeyboardThemeModel(
+        id: 'orange',
+        name: 'Orange',
+        backgroundColor: Color(0xFF5E2C04),
+        keyColor: Color(0xFFFF7043),
+        textColor: Colors.white,
+        specialKeyColor: Color(0xFF5E2C04),
+        specialKeyTextColor: Colors.white,
       ),
     ];
   }

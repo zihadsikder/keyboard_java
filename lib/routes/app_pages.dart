@@ -65,10 +65,10 @@ class AppPages {
     //   page: () => ThemesScreen(),
     //   binding: ThemesBinding(),
     // ),
-    GetPage(
-      name: Routes.CREATE_NEW_THEME,
-      page: () => CreateThemeScreen(),
-    ),
+    // GetPage(
+    //   name: Routes.CREATE_NEW_THEME,
+    //   page: () => CreateThemeScreen(),
+    // ),
     GetPage(
       name: Routes.TEMPLATES,
       page: () => TemplatesScreen(),

@@ -3,38 +3,34 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="@android:color/white"
-    android:elevation="8dp"
-    android:padding="8dp">
+    android:background="#FFFFFF"
+    android:padding="16dp">
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Your Templates"
-        android:textSize="16sp"
+        android:text="Templates"
+        android:textSize="18sp"
         android:textStyle="bold"
-        android:padding="8dp"
-        android:textColor="#333333" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="#EEEEEE" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/template_recycler_view"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:maxHeight="250dp" />
+        android:textColor="#333333"
+        android:gravity="center"
+        android:layout_marginBottom="8dp" />
 
     <TextView
         android:id="@+id/no_templates_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="No templates available. Create templates in the app."
-        android:textSize="14sp"
-        android:padding="16dp"
+        android:text="No templates available"
+        android:textSize="16sp"
+        android:textColor="#666666"
         android:gravity="center"
-        android:textColor="#888888"
+        android:padding="16dp"
         android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/template_recycler_view"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxHeight="200dp" />
+
 </LinearLayout>
