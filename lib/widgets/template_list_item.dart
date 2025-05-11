@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:keyboard_java/core/utils/constants/app_sizer.dart';
 import 'package:keyboard_java/features/templates/templates_controller.dart';
-
-
 import '../models/template_model.dart';
 
 class TemplateListItem extends StatelessWidget {
@@ -21,7 +19,11 @@ class TemplateListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onTap,
+      onTap: () {
+        onTap();
+        // Set this template as active when tapped
+        controller.setActiveTemplate(template.id);
+      },
       child: Obx(() {
         final isSelected = controller.activeTemplateId.value == template.id;
 
@@ -60,5 +62,3 @@ class TemplateListItem extends StatelessWidget {
     );
   }
 }
-
-

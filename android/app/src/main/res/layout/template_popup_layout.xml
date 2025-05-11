@@ -1,40 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="@android:color/white"
-    android:elevation="8dp"
-    android:padding="8dp">
+    android:background="@drawable/bg_rounded_dialog"
+    android:padding="16dp">
 
-    <TextView
+    <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Your Templates"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        android:padding="8dp"
-        android:textColor="#333333" />
+        android:layout_marginBottom="8dp">
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="#EEEEEE" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Templates"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="#333333" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/template_recycler_view"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:maxHeight="250dp" />
+        <ImageButton
+            android:id="@+id/btn_close"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_alignParentEnd="true"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:src="@android:drawable/ic_menu_close_clear_cancel"
+            android:contentDescription="Close" />
+    </RelativeLayout>
 
     <TextView
         android:id="@+id/no_templates_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="No templates available. Create templates in the app."
-        android:textSize="14sp"
+        android:text="No templates available"
+        android:textAlignment="center"
         android:padding="16dp"
-        android:gravity="center"
-        android:textColor="#888888"
+        android:textColor="#666666"
         android:visibility="gone" />
+
+    <ListView
+        android:id="@+id/template_list_view"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:divider="#EEEEEE"
+        android:dividerHeight="1dp"
+        android:maxHeight="300dp" />
 </LinearLayout>

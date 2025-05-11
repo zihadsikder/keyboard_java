@@ -11,6 +11,7 @@ class TemplateModel {
     required this.createdAt,
   });
 
+  // Convert from JSON
   factory TemplateModel.fromJson(Map<String, dynamic> json) {
     return TemplateModel(
       id: json['id'],
@@ -20,6 +21,7 @@ class TemplateModel {
     );
   }
 
+  // Convert to JSON
   Map<String, dynamic> toJson() {
     return {
       'id': id,

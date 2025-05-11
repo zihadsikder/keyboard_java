@@ -1,6 +1,4 @@
 import 'package:get/get.dart';
-
-
 import '../../models/setting_model.dart';
 import '../../services/keyboard_service.dart';
 import '../../services/storage_service.dart';
@@ -60,7 +58,28 @@ class SettingsController extends GetxController {
   }
 
   Future<void> _saveAndUpdateSettings() async {
-    await StorageService.saveKeyboardSettings(settings.value);
-    await KeyboardService.updateKeyboardSettings(settings.value);
+    isLoading.value = true;
+    try {
+      // Save to local storage
+      await StorageService.saveKeyboardSettings(settings.value);
+
+      // Update the keyboard service
+      await KeyboardService.updateKeyboardSettings(settings.value);
+
+      Get.snackbar(
+        'Settings Updated',
+        'Your keyboard settings have been updated',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } catch (e) {
+      print('Error saving settings: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to update settings: $e',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      isLoading.value = false;
+    }
   }
 }

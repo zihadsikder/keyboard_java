@@ -2,13 +2,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-
+import 'dart:io';
 
 import '../../models/theme_model.dart';
 import '../../services/keyboard_service.dart';
 import '../../services/storage_service.dart';
-
-
 
 class ThemesController extends GetxController {
   final TextEditingController nameTEController = TextEditingController();
@@ -38,13 +36,21 @@ class ThemesController extends GetxController {
     isLoading.value = true;
     try {
       themes.value = await StorageService.loadThemes();
+      print('Loaded ${themes.length} themes');
+    } catch (e) {
+      print('Error loading themes: $e');
     } finally {
       isLoading.value = false;
     }
   }
 
   Future<void> loadActiveTheme() async {
-    activeThemeId.value = await StorageService.getActiveThemeId();
+    try {
+      activeThemeId.value = await StorageService.getActiveThemeId();
+      print('Active theme ID: ${activeThemeId.value}');
+    } catch (e) {
+      print('Error loading active theme: $e');
+    }
   }
 
   Future<void> checkBackgroundImageStatus() async {
@@ -56,8 +62,8 @@ class ThemesController extends GetxController {
       final XFile? image = await _picker.pickImage(
         source: ImageSource.gallery,
         imageQuality: 80, // Reduce image quality to save memory
-        maxWidth: 1000,   // Limit width to reduce file size
-        maxHeight: 800,  // Limit height to reduce file size
+        // maxWidth: 1000, // Limit width to reduce file size
+        // maxHeight: 800, // Limit height to reduce file size
       );
 
       if (image != null) {
@@ -150,20 +156,30 @@ class ThemesController extends GetxController {
   Future<void> setActiveTheme(String id) async {
     isLoading.value = true;
     try {
-      activeThemeId.value = id;
-      await StorageService.saveActiveThemeId(id);
-
       // Get the selected theme
       final theme = themes.firstWhere((t) => t.id == id);
+      print('Setting active theme: ${theme.name} (ID: $id)');
 
       // Update the keyboard theme
-      await KeyboardService.updateKeyboardTheme(theme);
+      final success = await KeyboardService.updateKeyboardTheme(theme);
 
-      Get.snackbar(
-        'Theme Applied',
-        'The selected theme has been applied to your keyboard',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      if (success) {
+        // Update active theme ID
+        activeThemeId.value = id;
+        await StorageService.saveActiveThemeId(id);
+
+        Get.snackbar(
+          'Theme Applied',
+          'The selected theme has been applied to your keyboard',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      } else {
+        Get.snackbar(
+          'Error',
+          'Failed to apply theme. Please try again.',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
     } catch (e) {
       print('Error setting active theme: $e');
       Get.snackbar(
@@ -216,7 +232,6 @@ class ThemesController extends GetxController {
     specialKeyTextColor.value = color;
   }
 
-
   Future<bool> saveTheme() async {
     if (nameTEController.text.isEmpty) {
       Get.snackbar(
@@ -239,14 +254,20 @@ class ThemesController extends GetxController {
         specialKeyTextColor: specialKeyTextColor.value,
       );
 
+      print('Saving new theme: ${newTheme.name} (ID: ${newTheme.id})');
+
       // Add to the list
       themes.add(newTheme);
 
       // Save to storage
       await StorageService.saveThemes(themes);
 
+      // Apply the new theme immediately
+      await setActiveTheme(newTheme.id);
+
       return true;
     } catch (e) {
+      print('Error saving theme: $e');
       Get.snackbar(
         'Error',
         'Failed to save theme: $e',
@@ -258,4 +279,3 @@ class ThemesController extends GetxController {
     }
   }
 }
-

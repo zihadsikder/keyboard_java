@@ -60,15 +60,15 @@ class AppPages {
       page: () => HomeScreen(),
       binding: HomeBinding(),
     ),
-    GetPage(
-      name: Routes.THEMES,
-      page: () => ThemesScreen(),
-      binding: ThemesBinding(),
-    ),
-    GetPage(
-      name: Routes.CREATE_NEW_THEME,
-      page: () => CreateThemeScreen(),
-    ),
+    // GetPage(
+    //   name: Routes.THEMES,
+    //   page: () => ThemesScreen(),
+    //   binding: ThemesBinding(),
+    // ),
+    // GetPage(
+    //   name: Routes.CREATE_NEW_THEME,
+    //   page: () => CreateThemeScreen(),
+    // ),
     GetPage(
       name: Routes.TEMPLATES,
       page: () => TemplatesScreen(),

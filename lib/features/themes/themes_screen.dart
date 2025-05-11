@@ -2,12 +2,14 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:keyboard_java/core/utils/constants/app_sizer.dart';
+import 'package:keyboard_java/features/themes/create_theme_screen.dart';
 import 'package:keyboard_java/features/themes/themes_controller.dart';
 
 import '../../core/common/widgets/custom_text.dart';
 import '../../core/utils/constants/app_colors.dart';
 import '../../routes/app_pages.dart';
 import '../../widgets/keyboard_preview.dart';
+import 'color_theme_create.dart';
 
 class ThemesScreen extends GetView<ThemesController> {
   const ThemesScreen({super.key});
@@ -22,22 +24,18 @@ class ThemesScreen extends GetView<ThemesController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              InkWell(
-                  onTap: (){
-Get.back();
-                  },
-                  child: Icon(Icons.arrow_back,color: Color(0xff344645),)),
-              SizedBox(height: 8.h),
-              CustomText(text: 'Themes', fontWeight: FontWeight.w700,
+              CustomText(
+                text: 'Themes',
+                fontWeight: FontWeight.w700,
                 fontSize: 32.sp,
               ),
 
               InkWell(
                 onTap: () {
-                  Get.toNamed(Routes.CREATE_NEW_THEME);
+                  Get.to(()=> CreateThemeScreen());
                 },
                 child: Container(
-                  margin: EdgeInsets.only(bottom: 12.h,top: 12.h),
+                  margin: EdgeInsets.only(bottom: 12.h, top: 12.h),
                   padding: EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: AppColors.secondary,
@@ -83,61 +81,72 @@ Get.back();
                           fontWeight: FontWeight.w600,
                           fontSize: 18.sp,
                         ),
-                        Obx(() => Switch(
-                          value: controller.useBackgroundImage.value,
-                          onChanged: (value) {
-                            if (value) {
-                              // If turning on, show image picker
-                              _showImageSourceDialog(context);
-                            } else {
-                              // If turning off, clear background image
-                              controller.clearBackgroundImage();
-                            }
-                          },
-                          activeColor: AppColors.secondary,
-                        )),
+                        Obx(
+                              () => Switch(
+                            value: controller.useBackgroundImage.value,
+                            onChanged: (value) {
+                              if (value) {
+                                // If turning on, show image picker
+                                _showImageSourceDialog(context);
+                              } else {
+                                // If turning off, clear background image
+                                controller.clearBackgroundImage();
+                              }
+                            },
+                            activeColor: AppColors.secondary,
+                          ),
+                        ),
                       ],
                     ),
                     SizedBox(height: 12.h),
-                    Obx(() => controller.imagePath.value.isNotEmpty
-                        ? Column(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: Image.file(
-                            File(controller.imagePath.value),
-                            height: 120,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
+                    Obx(
+                          () =>
+                      controller.imagePath.value.isNotEmpty
+                          ? Column(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.file(
+                              File(controller.imagePath.value),
+                              height: 120,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                            ),
                           ),
+                          SizedBox(height: 12.h),
+                          Row(
+                            mainAxisAlignment:
+                            MainAxisAlignment.spaceEvenly,
+                            children: [
+                              _buildActionButton(
+                                icon: Icons.camera_alt,
+                                label: 'Change',
+                                onTap:
+                                    () =>
+                                    _showImageSourceDialog(context),
+                              ),
+                              _buildActionButton(
+                                icon: Icons.delete,
+                                label: 'Remove',
+                                onTap:
+                                    () =>
+                                    controller
+                                        .clearBackgroundImage(),
+                              ),
+                            ],
+                          ),
+                        ],
+                      )
+                          : controller.useBackgroundImage.value
+                          ? Center(
+                        child: TextButton.icon(
+                          icon: Icon(Icons.add_photo_alternate),
+                          label: Text('Select Background Image'),
+                          onPressed:
+                              () => _showImageSourceDialog(context),
                         ),
-                        SizedBox(height: 12.h),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            _buildActionButton(
-                              icon: Icons.camera_alt,
-                              label: 'Change',
-                              onTap: () => _showImageSourceDialog(context),
-                            ),
-                            _buildActionButton(
-                              icon: Icons.delete,
-                              label: 'Remove',
-                              onTap: () => controller.clearBackgroundImage(),
-                            ),
-                          ],
-                        ),
-                      ],
-                    )
-                        : controller.useBackgroundImage.value
-                        ? Center(
-                      child: TextButton.icon(
-                        icon: Icon(Icons.add_photo_alternate),
-                        label: Text('Select Background Image'),
-                        onPressed: () => _showImageSourceDialog(context),
-                      ),
-                    )
-                        : SizedBox(),
+                      )
+                          : SizedBox(),
                     ),
                   ],
                 ),
@@ -156,10 +165,13 @@ Get.back();
                   ),
                   InkWell(
                     onTap: () {
-                      Get.toNamed(Routes.CREATE_NEW_THEME);
+                      Get.to(() => ColorThemeCreate());
                     },
                     child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.secondary,
                         borderRadius: BorderRadius.circular(20),
@@ -187,28 +199,39 @@ Get.back();
               // Theme List
               Expanded(
                 child: Obx(
-                      () => controller.isLoading.value
+                      () =>
+                  controller.isLoading.value
                       ? Center(child: CircularProgressIndicator())
                       : ListView.builder(
                     itemCount: controller.themes.length,
                     itemBuilder: (context, index) {
                       final theme = controller.themes[index];
                       return Obx(() {
-                        final isSelected = theme.id == controller.activeThemeId.value;
+                        final isSelected =
+                            theme.id == controller.activeThemeId.value;
                         return GestureDetector(
-                          onTap: () => controller.setActiveTheme(theme.id),
+                          onTap:
+                              () => controller.setActiveTheme(theme.id),
                           child: Container(
                             margin: EdgeInsets.only(bottom: 16),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color: isSelected ? Color(0xFFFF5C39) : Colors.transparent,
+                                color:
+                                isSelected
+                                    ? Color(0xFFFF5C39)
+                                    : Colors.transparent,
                                 width: 2,
                               ),
-                              color: isSelected ? theme.backgroundColor.withOpacity(0.05) : Colors.transparent,
+                              color:
+                              isSelected
+                                  ? theme.backgroundColor
+                                  .withOpacity(0.05)
+                                  : Colors.transparent,
                             ),
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              crossAxisAlignment:
+                              CrossAxisAlignment.start,
                               children: [
                                 Padding(
                                   padding: EdgeInsets.all(8),

@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 
 
 import '../../routes/app_pages.dart';
-import '../../widgets/bottom_nav_bar.dart';
+
 import 'home_controller.dart';
 
 class HomeScreen extends GetView<HomeController> {
