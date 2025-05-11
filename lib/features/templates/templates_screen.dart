@@ -218,16 +218,15 @@ class TemplatesScreen extends GetView<TemplatesController> {
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                     children: [
-                                      ElevatedButton.icon(
+                                      OutlinedButton.icon(
                                         onPressed: () {
                                           controller.setActiveTemplate(template.id);
                                           Get.back();
                                         },
                                         icon: Icon(Icons.check),
                                         label: Text('Set as Active'),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: AppColors.secondary,
-                                          foregroundColor: Colors.white,
+                                        style: OutlinedButton.styleFrom(
+                                          foregroundColor: Colors.red,
                                         ),
                                       ),
                                       OutlinedButton.icon(

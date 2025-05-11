@@ -77,13 +77,13 @@ class TemplatesController extends GetxController {
         Get.snackbar(
           'Template Activated',
           'Your selected template is now active',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
         );
       } else {
         Get.snackbar(
           'Warning',
           'Template was saved but may not be applied immediately. Try restarting the keyboard.',
-          snackPosition: SnackPosition.BOTTOM,
+          snackPosition: SnackPosition.TOP,
         );
       }
     } catch (e) {

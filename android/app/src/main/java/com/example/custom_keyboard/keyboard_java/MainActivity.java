@@ -110,33 +110,33 @@ public class MainActivity extends FlutterActivity {
         sendBroadcast(intent);
     }
 
-    private void updateKeyboardSettings(Object arguments) {
-        if (arguments instanceof Map) {
-            Map<String, Object> settingsData = (Map<String, Object>) arguments;
-
-            try {
-                // Convert to JSON for storage
-                JSONObject settingsJson = new JSONObject();
-                settingsJson.put("autoCorrect", settingsData.get("autoCorrect"));
-                settingsJson.put("quickPredictionInsert", settingsData.get("quickPredictionInsert"));
-                settingsJson.put("showNumberRow", settingsData.get("showNumberRow"));
-                settingsJson.put("accentedCharacters", settingsData.get("accentedCharacters"));
-                settingsJson.put("longPressAccents", settingsData.get("longPressAccents"));
-
-                // Save to SharedPreferences
-                SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-                SharedPreferences.Editor editor = prefs.edit();
-                editor.putString(SETTINGS_KEY, settingsJson.toString());
-                editor.apply();
-
-                // Broadcast to the keyboard service that settings have changed
-                Intent intent = new Intent(CustomKeyboardService.ACTION_SETTINGS_CHANGED);
-                sendBroadcast(intent);
-            } catch (JSONException e) {
-                e.printStackTrace();
-            }
-        }
-    }
+//    private void updateKeyboardSettings(Object arguments) {
+//        if (arguments instanceof Map) {
+//            Map<String, Object> settingsData = (Map<String, Object>) arguments;
+//
+//            try {
+//                // Convert to JSON for storage
+//                JSONObject settingsJson = new JSONObject();
+//                settingsJson.put("autoCorrect", settingsData.get("autoCorrect"));
+//                settingsJson.put("quickPredictionInsert", settingsData.get("quickPredictionInsert"));
+//                settingsJson.put("showNumberRow", settingsData.get("showNumberRow"));
+//                settingsJson.put("accentedCharacters", settingsData.get("accentedCharacters"));
+//                settingsJson.put("longPressAccents", settingsData.get("longPressAccents"));
+//
+//                // Save to SharedPreferences
+//                SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+//                SharedPreferences.Editor editor = prefs.edit();
+//                editor.putString(SETTINGS_KEY, settingsJson.toString());
+//                editor.apply();
+//
+//                // Broadcast to the keyboard service that settings have changed
+//                Intent intent = new Intent(CustomKeyboardService.ACTION_SETTINGS_CHANGED);
+//                sendBroadcast(intent);
+//            } catch (JSONException e) {
+//                e.printStackTrace();
+//            }
+//        }
+//    }
 
     @Override
     public void configureFlutterEngine(@NonNull FlutterEngine flutterEngine) {
@@ -232,23 +232,40 @@ public class MainActivity extends FlutterActivity {
         try {
             Map<String, Object> settings = call.arguments();
 
-            if (settings.containsKey("backgroundColor")) {
-                int backgroundColor = Color.parseColor((String) settings.get("backgroundColor"));
-                int keyColor = Color.parseColor((String) settings.get("keyColor"));
-                int textColor = Color.parseColor((String) settings.get("textColor"));
-                int specialKeyColor = Color.parseColor((String) settings.get("specialKeyColor"));
-                int specialKeyTextColor = Color.parseColor((String) settings.get("specialKeyTextColor"));
+            // Create a JSON object to store the settings
+            JSONObject settingsJson = new JSONObject();
 
-                keyboardPreferences.saveTheme("Default", backgroundColor, keyColor, textColor,
-                        specialKeyColor, specialKeyTextColor);
-
-                // Force the keyboard service to reload
-                forceKeyboardReload();
-
-                result.success(true);
-            } else {
-                result.error("INVALID_ARGUMENTS", "Invalid settings provided", null);
+            // Add all boolean settings
+            if (settings.containsKey("autoCorrect")) {
+                settingsJson.put("autoCorrect", settings.get("autoCorrect"));
             }
+            if (settings.containsKey("quickPredictionInsert")) {
+                settingsJson.put("quickPredictionInsert", settings.get("quickPredictionInsert"));
+            }
+            if (settings.containsKey("showNumberRow")) {
+                settingsJson.put("showNumberRow", settings.get("showNumberRow"));
+            }
+            if (settings.containsKey("accentedCharacters")) {
+                settingsJson.put("accentedCharacters", settings.get("accentedCharacters"));
+            }
+            if (settings.containsKey("longPressAccents")) {
+                settingsJson.put("longPressAccents", settings.get("longPressAccents"));
+            }
+
+            // Save to SharedPreferences
+            SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            SharedPreferences.Editor editor = prefs.edit();
+            editor.putString(SETTINGS_KEY, settingsJson.toString());
+            editor.apply();
+
+            // Broadcast to the keyboard service that settings have changed
+            Intent intent = new Intent(CustomKeyboardService.ACTION_SETTINGS_CHANGED);
+            sendBroadcast(intent);
+
+            // Force keyboard refresh
+            forceKeyboardReload();
+
+            result.success(true);
         } catch (Exception e) {
             Log.e(TAG, "updateKeyboardSettings: Error updating settings", e);
             result.error("ERROR", e.getMessage(), null);
@@ -337,7 +354,6 @@ public class MainActivity extends FlutterActivity {
             }
         }
     }
-
     private void updateKeyboardTemplates(Object arguments, Result result) {
         if (arguments instanceof Map) {
             Map<String, Object> data = (Map<String, Object>) arguments;

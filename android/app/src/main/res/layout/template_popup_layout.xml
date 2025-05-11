@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -24,7 +25,7 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_alignParentEnd="true"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
             android:src="@android:drawable/ic_menu_close_clear_cancel"
             android:contentDescription="Close" />
     </RelativeLayout>
@@ -39,9 +40,11 @@
         android:textColor="#666666"
         android:visibility="gone" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/template_recycler_view"
+    <ListView
+        android:id="@+id/template_list_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:divider="#EEEEEE"
+        android:dividerHeight="1dp"
         android:maxHeight="300dp" />
 </LinearLayout>
