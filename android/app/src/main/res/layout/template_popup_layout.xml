@@ -3,34 +3,45 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="#FFFFFF"
+    android:background="@drawable/bg_rounded_dialog"
     android:padding="16dp">
 
-    <TextView
+    <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Templates"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:textColor="#333333"
-        android:gravity="center"
-        android:layout_marginBottom="8dp" />
+        android:layout_marginBottom="8dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Templates"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="#333333" />
+
+        <ImageButton
+            android:id="@+id/btn_close"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_alignParentEnd="true"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@android:drawable/ic_menu_close_clear_cancel"
+            android:contentDescription="Close" />
+    </RelativeLayout>
 
     <TextView
         android:id="@+id/no_templates_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="No templates available"
-        android:textSize="16sp"
-        android:textColor="#666666"
-        android:gravity="center"
+        android:textAlignment="center"
         android:padding="16dp"
+        android:textColor="#666666"
         android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/template_recycler_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:maxHeight="200dp" />
-
+        android:maxHeight="300dp" />
 </LinearLayout>

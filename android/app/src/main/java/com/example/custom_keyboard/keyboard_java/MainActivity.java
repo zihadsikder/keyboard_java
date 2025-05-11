@@ -5,22 +5,25 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Base64;
+import android.util.Log;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,9 +31,12 @@ import java.util.Map;
 import io.flutter.embedding.android.FlutterActivity;
 import io.flutter.embedding.engine.FlutterEngine;
 import io.flutter.plugin.common.EventChannel;
+import io.flutter.plugin.common.MethodCall;
 import io.flutter.plugin.common.MethodChannel;
+import io.flutter.plugin.common.MethodChannel.Result;
 
 public class MainActivity extends FlutterActivity {
+    private static final String TAG = "MainActivity";
     private static final String CHANNEL = "com.example.custom_keyboard/keyboard";
     private static final String EVENT_CHANNEL = "com.example.custom_keyboard/keyboard_events";
     private static final String KEYBOARD_SERVICE_CLASS = "com.example.custom_keyboard.keyboard_java.CustomKeyboardService";
@@ -40,12 +46,16 @@ public class MainActivity extends FlutterActivity {
     private static final String ACTIVE_THEME_KEY = "activeTheme";
     private static final String ACTIVE_TEMPLATE_KEY = "activeTemplate";
     private static final String SETTINGS_KEY = "keyboardSettings";
-
+    private KeyboardPreferences keyboardPreferences;
     private EventChannel.EventSink keyboardEventSink;
+    private ActivityResultLauncher<Intent> imagePickerLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Initialize keyboard preferences
+        keyboardPreferences = new KeyboardPreferences(this);
 
         // Request SYSTEM_ALERT_WINDOW permission if not granted
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
@@ -131,14 +141,34 @@ public class MainActivity extends FlutterActivity {
     @Override
     public void configureFlutterEngine(@NonNull FlutterEngine flutterEngine) {
         super.configureFlutterEngine(flutterEngine);
-//
+
         // Method channel for keyboard operations
         new MethodChannel(flutterEngine.getDartExecutor().getBinaryMessenger(), CHANNEL)
                 .setMethodCallHandler(
                         (call, result) -> {
                             switch (call.method) {
+                                case "openKeyboardSettings":
+                                    openKeyboardSettings();
+                                    result.success(null);
+                                    break;
+                                case "openOverlaySettings":
+                                    openOverlaySettings();
+                                    result.success(null);
+                                    break;
+                                case "saveTheme":
+                                    saveTheme(call, result);
+                                    break;
+                                case "setActiveTheme":
+                                    setActiveTheme(call, result);
+                                    break;
+                                case "getActiveTheme":
+                                    getActiveTheme(result);
+                                    break;
                                 case "isKeyboardEnabled":
                                     result.success(isKeyboardEnabled());
+                                    break;
+                                case "forceKeyboardRefresh":
+                                    forceKeyboardRefresh(result);
                                     break;
                                 case "openInputMethodSettings":
                                     openInputMethodSettings();
@@ -157,19 +187,19 @@ public class MainActivity extends FlutterActivity {
                                     result.success(null);
                                     break;
                                 case "updateKeyboardTemplates":
-                                    updateKeyboardTemplates(call.arguments());
-                                    result.success(null);
+                                    updateKeyboardTemplates(call.arguments(), result);
                                     break;
                                 case "setActiveTemplate":
-                                    setActiveTemplate(call.argument("templateId"));
-                                    result.success(null);
+                                    setActiveTemplate(call, result);
                                     break;
                                 case "getKeyboardStats":
                                     result.success(getKeyboardStats());
                                     break;
                                 case "updateKeyboardSettings":
-                                    updateKeyboardSettings(call.arguments());
-                                    result.success(null);
+                                    updateKeyboardSettings(call, result);
+                                    break;
+                                case "sendTemplateBroadcast":
+                                    sendTemplateBroadcast(call, result);
                                     break;
                                 case "hasBackgroundImage":
                                     result.success(hasBackgroundImage());
@@ -198,6 +228,57 @@ public class MainActivity extends FlutterActivity {
                 );
     }
 
+    private void updateKeyboardSettings(MethodCall call, Result result) {
+        try {
+            Map<String, Object> settings = call.arguments();
+
+            if (settings.containsKey("backgroundColor")) {
+                int backgroundColor = Color.parseColor((String) settings.get("backgroundColor"));
+                int keyColor = Color.parseColor((String) settings.get("keyColor"));
+                int textColor = Color.parseColor((String) settings.get("textColor"));
+                int specialKeyColor = Color.parseColor((String) settings.get("specialKeyColor"));
+                int specialKeyTextColor = Color.parseColor((String) settings.get("specialKeyTextColor"));
+
+                keyboardPreferences.saveTheme("Default", backgroundColor, keyColor, textColor,
+                        specialKeyColor, specialKeyTextColor);
+
+                // Force the keyboard service to reload
+                forceKeyboardReload();
+
+                result.success(true);
+            } else {
+                result.error("INVALID_ARGUMENTS", "Invalid settings provided", null);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "updateKeyboardSettings: Error updating settings", e);
+            result.error("ERROR", e.getMessage(), null);
+        }
+    }
+
+    private void forceKeyboardRefresh(Result result) {
+        try {
+            forceKeyboardReload();
+            result.success(true);
+        } catch (Exception e) {
+            Log.e(TAG, "forceKeyboardRefresh: Error forcing keyboard refresh", e);
+            result.error("ERROR", e.getMessage(), null);
+        }
+    }
+
+    private void forceKeyboardReload() {
+        // This method will force the keyboard service to reload its theme
+        // by sending a broadcast intent
+        try {
+            // Send a broadcast to notify the keyboard service to refresh
+            Intent intent = new Intent("com.example.custom_keyboard.REFRESH_THEME");
+            sendBroadcast(intent);
+
+            Log.d(TAG, "forceKeyboardReload: Keyboard reload triggered");
+        } catch (Exception e) {
+            Log.e(TAG, "forceKeyboardReload: Error forcing keyboard reload", e);
+        }
+    }
+
     private boolean isKeyboardEnabled() {
         InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
         for (InputMethodInfo method : imm.getEnabledInputMethodList()) {
@@ -207,6 +288,17 @@ public class MainActivity extends FlutterActivity {
             }
         }
         return false;
+    }
+
+    private void openKeyboardSettings() {
+        Intent intent = new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS);
+        startActivity(intent);
+    }
+
+    private void openOverlaySettings() {
+        Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:" + getPackageName()));
+        startActivity(intent);
     }
 
     private void openInputMethodSettings() {
@@ -246,7 +338,7 @@ public class MainActivity extends FlutterActivity {
         }
     }
 
-    private void updateKeyboardTemplates(Object arguments) {
+    private void updateKeyboardTemplates(Object arguments, Result result) {
         if (arguments instanceof Map) {
             Map<String, Object> data = (Map<String, Object>) arguments;
             List<Map<String, Object>> templates = (List<Map<String, Object>>) data.get("templates");
@@ -272,22 +364,50 @@ public class MainActivity extends FlutterActivity {
                 // Broadcast to the keyboard service that templates have changed
                 Intent intent = new Intent(CustomKeyboardService.ACTION_TEMPLATES_CHANGED);
                 sendBroadcast(intent);
+
+                // Force keyboard refresh
+                forceKeyboardReload();
+
+                result.success(true);
             } catch (JSONException e) {
                 e.printStackTrace();
+                result.error("JSON_ERROR", "Error processing templates", e.getMessage());
             }
+        } else {
+            result.error("INVALID_ARGUMENTS", "Invalid arguments for updateKeyboardTemplates", null);
         }
     }
 
-    private void setActiveTemplate(String templateId) {
-        SharedPreferences prefs = getSharedPreferences(TEMPLATE_PREFS, Context.MODE_PRIVATE);
-        SharedPreferences.Editor editor = prefs.edit();
-        editor.putString(ACTIVE_TEMPLATE_KEY, templateId);
-        editor.apply();
+    private void setActiveTemplate(MethodCall call, Result result) {
+        try {
+            Map<String, Object> args = call.arguments();
+            if (args == null || !args.containsKey("templateId")) {
+                result.error("INVALID_ARGUMENT", "Template ID is missing", null);
+                return;
+            }
 
-        // Broadcast to the keyboard service that active template has changed
-        Intent intent = new Intent(CustomKeyboardService.ACTION_TEMPLATE_SELECTED);
-        intent.putExtra("templateId", templateId);
-        sendBroadcast(intent);
+            String templateId = (String) args.get("templateId");
+            Log.d(TAG, "setActiveTemplate: Setting active template ID: " + templateId);
+
+            // Save to shared preferences
+            SharedPreferences prefs = getSharedPreferences("TemplatePrefs", Context.MODE_PRIVATE);
+            SharedPreferences.Editor editor = prefs.edit();
+            editor.putString("activeTemplate", templateId);
+            editor.apply();
+
+            // Send broadcast to notify keyboard service
+            Intent intent = new Intent("com.example.custom_keyboard.keyboard_java.TEMPLATE_SELECTED");
+            intent.putExtra("templateId", templateId);
+            sendBroadcast(intent);
+
+            // Force keyboard refresh
+            forceKeyboardReload();
+
+            result.success(true);
+        } catch (Exception e) {
+            Log.e(TAG, "setActiveTemplate: Error setting active template", e);
+            result.error("ERROR", e.getMessage(), null);
+        }
     }
 
     private Map<String, Object> getKeyboardStats() {
@@ -305,5 +425,82 @@ public class MainActivity extends FlutterActivity {
     private boolean hasBackgroundImage() {
         KeyboardPreferences prefs = new KeyboardPreferences(this);
         return prefs.hasBackgroundImage();
+    }
+
+
+    private void saveTheme(MethodCall call, Result result) {
+        try {
+            Map<String, Object> themeData = call.arguments();
+
+            String themeName = (String) themeData.get("name");
+            int backgroundColor = Color.parseColor((String) themeData.get("backgroundColor"));
+            int keyColor = Color.parseColor((String) themeData.get("keyColor"));
+            int textColor = Color.parseColor((String) themeData.get("textColor"));
+            int specialKeyColor = Color.parseColor((String) themeData.get("specialKeyColor"));
+            int specialKeyTextColor = Color.parseColor((String) themeData.get("specialKeyTextColor"));
+
+            keyboardPreferences.saveTheme(themeName, backgroundColor, keyColor, textColor,
+                    specialKeyColor, specialKeyTextColor);
+
+            // Also set as active theme
+            keyboardPreferences.setActiveTheme(themeName);
+
+            // Force the keyboard service to reload
+            forceKeyboardReload();
+
+            result.success(true);
+        } catch (Exception e) {
+            Log.e(TAG, "saveTheme: Error saving theme", e);
+            result.error("ERROR", e.getMessage(), null);
+        }
+    }
+
+    private void setActiveTheme(MethodCall call, Result result) {
+        try {
+            String themeName = (String) call.arguments();
+
+            keyboardPreferences.setActiveTheme(themeName);
+
+            // Force the keyboard service to reload
+            forceKeyboardReload();
+
+            result.success(true);
+        } catch (Exception e) {
+            Log.e(TAG, "setActiveTheme: Error setting active theme", e);
+            result.error("ERROR", e.getMessage(), null);
+        }
+    }
+
+    private void getActiveTheme(Result result) {
+        try {
+            String activeTheme = keyboardPreferences.getActiveTheme();
+            result.success(activeTheme);
+        } catch (Exception e) {
+            Log.e(TAG, "getActiveTheme: Error getting active theme", e);
+            result.error("ERROR", e.getMessage(), null);
+        }
+    }
+
+    private void sendTemplateBroadcast(MethodCall call, Result result) {
+        try {
+            Map<String, Object> args = call.arguments();
+            if (args == null || !args.containsKey("templateId")) {
+                result.error("INVALID_ARGUMENT", "Template ID is missing", null);
+                return;
+            }
+
+            String templateId = (String) args.get("templateId");
+            Log.d(TAG, "sendTemplateBroadcast: Sending broadcast for template ID: " + templateId);
+
+            // Send broadcast to notify keyboard service
+            Intent intent = new Intent("com.example.custom_keyboard.keyboard_java.TEMPLATE_SELECTED");
+            intent.putExtra("templateId", templateId);
+            sendBroadcast(intent);
+
+            result.success(true);
+        } catch (Exception e) {
+            Log.e(TAG, "sendTemplateBroadcast: Error sending template broadcast", e);
+            result.error("ERROR", e.getMessage(), null);
+        }
     }
 }

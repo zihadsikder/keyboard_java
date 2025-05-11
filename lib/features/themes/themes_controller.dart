@@ -62,8 +62,8 @@ class ThemesController extends GetxController {
       final XFile? image = await _picker.pickImage(
         source: ImageSource.gallery,
         imageQuality: 80, // Reduce image quality to save memory
-        maxWidth: 1000, // Limit width to reduce file size
-        maxHeight: 800, // Limit height to reduce file size
+        // maxWidth: 1000, // Limit width to reduce file size
+        // maxHeight: 800, // Limit height to reduce file size
       );
 
       if (image != null) {

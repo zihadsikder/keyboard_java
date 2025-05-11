@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:keyboard_java/core/utils/constants/app_sizer.dart';
+import 'package:keyboard_java/features/themes/create_theme_screen.dart';
 import 'package:keyboard_java/features/themes/themes_controller.dart';
 
 import '../../core/common/widgets/custom_text.dart';
@@ -31,7 +32,7 @@ class ThemesScreen extends GetView<ThemesController> {
 
               InkWell(
                 onTap: () {
-                  Get.toNamed(Routes.CREATE_NEW_THEME);
+                  Get.to(()=> CreateThemeScreen());
                 },
                 child: Container(
                   margin: EdgeInsets.only(bottom: 12.h, top: 12.h),
