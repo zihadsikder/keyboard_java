@@ -758,7 +758,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
     }
 
     // Updated showTemplatePopup method to display a grid of templates above the keyboard
-// Updated showTemplatePopup method to display a grid of templates above the keyboard
     private void showTemplatePopup() {
         Log.d(TAG, "showTemplatePopup: Attempting to show template popup");
 
@@ -790,7 +789,7 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             int noTemplatesTextId = getResourceId("no_templates_text", "id");
             int btnCloseId = getResourceId("btn_close", "id");
 
-            if (templateGridViewId == 0 || noTemplatesTextId == 0 || btnCloseId == 0) {
+            if (templateGridViewId == 0 || noTemplatesTextId == 0) {
                 Log.e(TAG, "showTemplatePopup: Could not find required view IDs");
                 return;
             }
@@ -809,9 +808,12 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             templateGridView.setAdapter(templateGridAdapter);
 
             // Set item click listener
-            templateGridView.setOnItemClickListener((parent, view, position, id) -> {
-                TemplateModel template = templates.get(position);
-                insertTemplate(template);
+            templateGridView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+                @Override
+                public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                    TemplateModel template = templates.get(position);
+                    insertTemplate(template);
+                }
             });
 
             // Update visibility of "no templates" message
@@ -853,7 +855,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "showTemplatePopup: Error showing template popup", e);
         }
     }
-
 
     private void updateTemplatePopup() {
         if (isTemplatePopupShowing && templateGridAdapter != null && templateGridView != null) {
