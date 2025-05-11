@@ -14,7 +14,7 @@ public class TemplateGridAdapter extends BaseAdapter {
     private final List<TemplateModel> templates;
     private final LayoutInflater inflater;
 
-    public TemplateGridAdapter(Context context, List<TemplateModel> templates) {
+    public TemplateGridAdapter(CustomKeyboardService context, List<TemplateModel> templates) {
         this.context = context;
         this.templates = templates;
         this.inflater = LayoutInflater.from(context);
@@ -56,14 +56,14 @@ public class TemplateGridAdapter extends BaseAdapter {
 
         TemplateModel template = templates.get(position);
 
-        // Set the template name as the main text
+        // Set the template name as the main text (not the content)
         String displayText = template.name;
         if (displayText.length() > 30) {
             displayText = displayText.substring(0, 27) + "...";
         }
         holder.templateText.setText(displayText);
 
-        // Set a shorter description
+        // Set "Tap to use" as the description
         holder.templateDescription.setText("Tap to use");
 
         return convertView;

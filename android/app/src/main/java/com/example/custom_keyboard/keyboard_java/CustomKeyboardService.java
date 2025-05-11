@@ -758,6 +758,103 @@ public class CustomKeyboardService extends InputMethodService implements View.On
     }
 
     // Updated showTemplatePopup method to display a grid of templates above the keyboard
+//    private void showTemplatePopup() {
+//        Log.d(TAG, "showTemplatePopup: Attempting to show template popup");
+//
+//        if (isTemplatePopupShowing) {
+//            Log.d(TAG, "showTemplatePopup: Popup already showing, hiding it");
+//            hideTemplatePopup();
+//            return;
+//        }
+//
+//        try {
+//            // Reload templates to ensure we have the latest
+//            loadTemplates();
+//            Log.d(TAG, "showTemplatePopup: Loaded " + templates.size() + " templates");
+//
+//            // Inflate the template popup layout
+//            LayoutInflater inflater = LayoutInflater.from(this);
+//            int templatePopupLayoutId = getResourceId("template_popup_layout", "layout");
+//
+//            if (templatePopupLayoutId == 0) {
+//                Log.e(TAG, "showTemplatePopup: Could not find template_popup_layout resource");
+//                return;
+//            }
+//
+//            templatePopupView = inflater.inflate(templatePopupLayoutId, null);
+//            Log.d(TAG, "showTemplatePopup: Inflated template popup layout");
+//
+//            // Find views
+//            int templateGridViewId = getResourceId("template_grid_view", "id");
+//            int noTemplatesTextId = getResourceId("no_templates_text", "id");
+//            int btnCloseId = getResourceId("btn_close", "id");
+//
+//            if (templateGridViewId == 0 || noTemplatesTextId == 0) {
+//                Log.e(TAG, "showTemplatePopup: Could not find required view IDs");
+//                return;
+//            }
+//
+//            templateGridView = templatePopupView.findViewById(templateGridViewId);
+//            noTemplatesText = templatePopupView.findViewById(noTemplatesTextId);
+//            View closeButton = templatePopupView.findViewById(btnCloseId);
+//
+//            if (templateGridView == null || noTemplatesText == null) {
+//                Log.e(TAG, "showTemplatePopup: Could not find required views");
+//                return;
+//            }
+//
+//            // Set up GridView with adapter
+//            templateGridAdapter = new TemplateGridAdapter(this, templates);
+//            templateGridView.setAdapter(templateGridAdapter);
+//
+//            // Set item click listener
+//            templateGridView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+//                @Override
+//                public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+//                    TemplateModel template = templates.get(position);
+//                    insertTemplate(template);
+//                }
+//            });
+//
+//            // Update visibility of "no templates" message
+//            noTemplatesText.setVisibility(templates.isEmpty() ? View.VISIBLE : View.GONE);
+//            templateGridView.setVisibility(templates.isEmpty() ? View.GONE : View.VISIBLE);
+//
+//            // Add click listener to close button if it exists
+//            if (closeButton != null) {
+//                closeButton.setOnClickListener(v -> hideTemplatePopup());
+//                Log.d(TAG, "showTemplatePopup: Set click listener for close button");
+//            }
+//
+//            // Create layout parameters for the popup window
+//            int windowType;
+//            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+//                windowType = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+//            } else {
+//                windowType = WindowManager.LayoutParams.TYPE_PHONE;
+//            }
+//
+//            WindowManager.LayoutParams params = new WindowManager.LayoutParams(
+//                    WindowManager.LayoutParams.MATCH_PARENT,
+//                    WindowManager.LayoutParams.WRAP_CONTENT,
+//                    windowType,
+//                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+//                    PixelFormat.TRANSLUCENT);
+//
+//            // Position the popup just above the keyboard
+//            params.gravity = Gravity.BOTTOM;
+//            params.y = 0; // Position at the bottom
+//
+//            // Add the view to the window
+//            windowManager.addView(templatePopupView, params);
+//            isTemplatePopupShowing = true;
+//            Log.d(TAG, "showTemplatePopup: Added popup to window manager");
+//
+//            Log.d(TAG, "showTemplatePopup: Template popup shown with " + templates.size() + " templates");
+//        } catch (Exception e) {
+//            Log.e(TAG, "showTemplatePopup: Error showing template popup", e);
+//        }
+//    }
     private void showTemplatePopup() {
         Log.d(TAG, "showTemplatePopup: Attempting to show template popup");
 
@@ -768,11 +865,7 @@ public class CustomKeyboardService extends InputMethodService implements View.On
         }
 
         try {
-            // Reload templates to ensure we have the latest
-            loadTemplates();
-            Log.d(TAG, "showTemplatePopup: Loaded " + templates.size() + " templates");
-
-            // Inflate the template popup layout
+            // Show the popup layout first (you can do this immediately, since it's UI-related)
             LayoutInflater inflater = LayoutInflater.from(this);
             int templatePopupLayoutId = getResourceId("template_popup_layout", "layout");
 
@@ -784,7 +877,7 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             templatePopupView = inflater.inflate(templatePopupLayoutId, null);
             Log.d(TAG, "showTemplatePopup: Inflated template popup layout");
 
-            // Find views
+            // Find the views that will be used for displaying templates
             int templateGridViewId = getResourceId("template_grid_view", "id");
             int noTemplatesTextId = getResourceId("no_templates_text", "id");
             int btnCloseId = getResourceId("btn_close", "id");
@@ -803,22 +896,21 @@ public class CustomKeyboardService extends InputMethodService implements View.On
                 return;
             }
 
-            // Set up GridView with adapter
-            templateGridAdapter = new TemplateGridAdapter(this, templates);
-            templateGridView.setAdapter(templateGridAdapter);
+            // Add the popup view to the window manager to display it
+            WindowManager.LayoutParams params = new WindowManager.LayoutParams(
+                    WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.WRAP_CONTENT,
+                    WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                    PixelFormat.TRANSLUCENT
+            );
 
-            // Set item click listener
-            templateGridView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-                @Override
-                public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                    TemplateModel template = templates.get(position);
-                    insertTemplate(template);
-                }
-            });
+            params.gravity = Gravity.BOTTOM;
+            params.y = 0; // Adjust this value to position the popup properly
 
-            // Update visibility of "no templates" message
-            noTemplatesText.setVisibility(templates.isEmpty() ? View.VISIBLE : View.GONE);
-            templateGridView.setVisibility(templates.isEmpty() ? View.GONE : View.VISIBLE);
+            windowManager.addView(templatePopupView, params);
+            isTemplatePopupShowing = true;
+            Log.d(TAG, "showTemplatePopup: Added popup to window manager");
 
             // Add click listener to close button if it exists
             if (closeButton != null) {
@@ -826,31 +918,27 @@ public class CustomKeyboardService extends InputMethodService implements View.On
                 Log.d(TAG, "showTemplatePopup: Set click listener for close button");
             }
 
-            // Create layout parameters for the popup window
-            int windowType;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                windowType = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
-            } else {
-                windowType = WindowManager.LayoutParams.TYPE_PHONE;
-            }
+            Log.d(TAG, "showTemplatePopup: Template popup shown");
 
-            WindowManager.LayoutParams params = new WindowManager.LayoutParams(
-                    WindowManager.LayoutParams.MATCH_PARENT,
-                    WindowManager.LayoutParams.WRAP_CONTENT,
-                    windowType,
-                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-                    PixelFormat.TRANSLUCENT);
+            // Now load templates in the background and update the UI when done
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    // Background operation: loading templates
+                    loadTemplates();
 
-            // Position the popup just above the keyboard
-            params.gravity = Gravity.BOTTOM;
-            params.y = 0; // Position at the bottom
+                    // After loading templates, update the UI using a Handler to post to the main thread
+                    new Handler(Looper.getMainLooper()).post(new Runnable() {
+                        @Override
+                        public void run() {
+                            // UI updates on the main thread
+                            templateGridView.setAdapter(new TemplateGridAdapter(CustomKeyboardService.this, templates));
+                        }
+                    });
+                }
+            }).start(); // Start the background thread
+            // Start the background thread
 
-            // Add the view to the window
-            windowManager.addView(templatePopupView, params);
-            isTemplatePopupShowing = true;
-            Log.d(TAG, "showTemplatePopup: Added popup to window manager");
-
-            Log.d(TAG, "showTemplatePopup: Template popup shown with " + templates.size() + " templates");
         } catch (Exception e) {
             Log.e(TAG, "showTemplatePopup: Error showing template popup", e);
         }
@@ -882,14 +970,16 @@ public class CustomKeyboardService extends InputMethodService implements View.On
                 Log.e(TAG, "hideTemplatePopup: Error hiding template popup", e);
             }
         }
+
     }
 
+    // Updated insertTemplate method to insert the description (content) instead of the name
     private void insertTemplate(TemplateModel template) {
         // Get input connection
         InputConnection inputConnection = getCurrentInputConnection();
         if (inputConnection != null) {
-            // Insert the template name (actual content) instead of description
-            inputConnection.commitText(template.name, 1);
+            // Insert the template description (actual content) instead of name
+            inputConnection.commitText(template.description, 1);
 
             // Update template usage stats
             SharedPreferences prefs = getSharedPreferences("KeyboardPrefs", Context.MODE_PRIVATE);
@@ -925,7 +1015,8 @@ public class CustomKeyboardService extends InputMethodService implements View.On
         // Find the active template
         for (TemplateModel template : templates) {
             if (template.id.equals(activeTemplateId)) {
-                inputConnection.commitText(template.name, 1);
+                // Insert the template description (content) instead of name
+                inputConnection.commitText(template.description, 1);
 
                 // Update template usage stats
                 SharedPreferences prefs = getSharedPreferences("KeyboardPrefs", Context.MODE_PRIVATE);
