@@ -4,6 +4,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -15,14 +16,6 @@ public class TemplateAdapter extends RecyclerView.Adapter<TemplateAdapter.ViewHo
     private TemplateClickListener listener;
 
     public interface TemplateClickListener {
-        void onCreate();
-
-        void onDestroy();
-
-        View onCreateInputView();
-
-        void onClick(View view);
-
         void onTemplateClick(TemplateModel template);
     }
 

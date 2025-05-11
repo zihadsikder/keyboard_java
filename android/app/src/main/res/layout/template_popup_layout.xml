@@ -4,19 +4,19 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="@drawable/bg_rounded_dialog"
-    android:padding="16dp">
+    android:background="@drawable/bg_template_popup"
+    android:padding="8dp">
 
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp">
+        android:layout_marginBottom="4dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Templates"
-            android:textSize="18sp"
+            android:textSize="16sp"
             android:textStyle="bold"
             android:textColor="#333333" />
 
@@ -40,11 +40,13 @@
         android:textColor="#666666"
         android:visibility="gone" />
 
-    <ListView
-        android:id="@+id/template_list_view"
+    <GridView
+        android:id="@+id/template_grid_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:divider="#EEEEEE"
-        android:dividerHeight="1dp"
-        android:maxHeight="300dp" />
+        android:numColumns="2"
+        android:verticalSpacing="8dp"
+        android:horizontalSpacing="8dp"
+        android:stretchMode="columnWidth"
+        android:gravity="center" />
 </LinearLayout>
