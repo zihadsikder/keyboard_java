@@ -51,10 +51,10 @@ class AppPages {
       name: Routes.OTP_VERIFICATION,
       page: () =>  OtpVerificationScreen(email: ''),
     ),
-    GetPage(
-      name: Routes.RESET_PASSWORD,
-      page: () =>  ResetPasswordScreen(),
-    ),
+    // GetPage(
+    //   name: Routes.RESET_PASSWORD,
+    //   page: () =>  ResetPasswordScreen(),
+    // ),
     GetPage(
       name: Routes.HOME,
       page: () => HomeScreen(),
