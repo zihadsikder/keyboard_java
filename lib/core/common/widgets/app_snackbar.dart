@@ -15,4 +15,25 @@ class AppSnackBar {
       icon: const Icon(Icons.error, color: Colors.white,),
     );
   }
+
+  static void showError(String message, {String title = 'Error'}) {
+    Get.snackbar(
+      title,
+      message,
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: Colors.red.withOpacity(0.9),
+      colorText: Colors.white,
+      borderRadius: 10.0,
+      margin: const EdgeInsets.all(10.0),
+      padding: const EdgeInsets.all(15.0),
+      duration: const Duration(seconds: 3),
+      icon: Icon(
+        Icons.error_outline,
+        color: Colors.white,
+        size: 30,
+      ),
+      isDismissible: true,
+      snackStyle: SnackStyle.FLOATING,
+    );
+  }
 }

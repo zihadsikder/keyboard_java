@@ -1,5 +1,14 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:get/get.dart';
+import 'package:keyboard_java/features/nav_bar/presentation/screens/nav_bar.dart';
+
+import '../../../core/common/widgets/app_snackbar.dart';
+import '../../../core/services/Auth_service.dart';
+import '../../../core/services/network_caller.dart';
+import '../../../core/utils/constants/app_colors.dart';
+import '../../../core/utils/constants/app_urls.dart';
+import '../../../core/utils/logging/logger.dart';
 
 
 class LoginController extends GetxController{
@@ -12,14 +21,50 @@ class LoginController extends GetxController{
     isPasswordVisible.value = !isPasswordVisible.value;
   }
 
-  void signIn() {
- //Get.offAllNamed(AppRoute.)
+  Future<void> signIn() async{
+    try{
+      Get.dialog(
+          Center(
+            child: SpinKitFadingCircle(
+              color: AppColors.primary,
+              size: 40,
+            ),
+          ),
+          barrierDismissible: false
+      );
+
+      final Map<String, String> requestBody = {
+        "email" : emailTEController.text.trim(),
+        "password" : passwordEController.text.trim()
+      };
+
+      final response = await NetworkCaller().postRequest(AppUrls.login, body: requestBody);
+
+      if(response.isSuccess){
+        String token = response.responseData['data']['accessToken'];
+
+        if(token != null){
+          await AuthService.saveToken(token);
+          if(Get.isDialogOpen == true){
+            Get.back();
+          }
+        }
+       Get.offAll(()=> BottomNevScreen()); // NavBar hobe
+      }else{
+        if(Get.isDialogOpen == true){
+          Get.back();
+        }
+        AppSnackBar.showError('Invalid email or password');
+      }
+
+    }catch(e){
+      AppLoggerHelper.error('Error $e');
+    }finally{
+      if(Get.isDialogOpen == true){
+        Get.back();
+      }
+    }
   }
 
-  // @override
-  // void onClose() {
-  //   emailTEController.dispose();
-  //   passwordEController.dispose();
-  //   super.onClose();
-  // }
+
 }

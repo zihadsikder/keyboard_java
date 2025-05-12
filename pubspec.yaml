@@ -26,6 +26,7 @@ dependencies:
   flutter_svg:
   pin_code_fields:
   permission_handler:
+  flutter_spinkit:
 
 dev_dependencies:
   flutter_test:

@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:keyboard_java/core/utils/constants/app_sizer.dart';
-
-
 import '../../../../core/common/widgets/custom_submit_button.dart';
 import '../../../../core/common/widgets/custom_text.dart';
 import '../../../../core/common/widgets/custom_textformfield.dart';
@@ -16,7 +14,10 @@ import '../../controllers/forget_password_controller.dart';
 import '../widgets/left_text.dart';
 
 class ResetPasswordScreen extends GetView<ForgetPasswordController> {
-  const ResetPasswordScreen({super.key});
+   ResetPasswordScreen({super.key});
+
+   final _formKey = GlobalKey<FormState>();
+   final token = Get.arguments?["token"];
 
   @override
   Widget build(BuildContext context) {
@@ -25,86 +26,89 @@ class ResetPasswordScreen extends GetView<ForgetPasswordController> {
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 20.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Center(
-                child: SvgPicture.asset(
-                  LogoPath.logoSvg,
-                  height: 67.h,
-                  width: 84.w,
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Center(
+                  child: SvgPicture.asset(
+                    LogoPath.logoSvg,
+                    height: 67.h,
+                    width: 84.w,
+                  ),
                 ),
-              ),
-              Center(
-                child: CustomText(
+                Center(
+                  child: CustomText(
+                    textAlign: TextAlign.center,
+                    text: 'Set your New\nPassword',
+                    fontSize: 36.sp,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                CustomText(
                   textAlign: TextAlign.center,
-                  text: 'Set your New\nPassword',
-                  fontSize: 36.sp,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  text: 'Enter your new password',
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.textSecondary,
                 ),
-              ),
-              CustomText(
-                textAlign: TextAlign.center,
-                text: 'Enter your new password',
-                fontSize: 15.sp,
-                fontWeight: FontWeight.w400,
-                color: AppColors.textSecondary,
-              ),
-              SizedBox(height: 36.h),
+                SizedBox(height: 36.h),
 
 
-              LeftText(title: 'Password'),
-              SizedBox(height: 6.h),
-              Obx(
-                    () => CustomTextField(
-                  obscureText: controller.isPasswordVisible.value,
-                  controller: controller.passwordTEController,
-                  hintText: '',
-                  prefixIcon: Image.asset(IconPath.lock),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      controller.isPasswordVisible.value
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      color: AppColors.textSecondary,
-                      size: 16,
+                LeftText(title: 'Password'),
+                SizedBox(height: 6.h),
+                Obx(
+                      () => CustomTextField(
+                    obscureText: controller.isPasswordVisible.value,
+                    controller: controller.passwordTEController,
+                    hintText: '',
+                    prefixIcon: Image.asset(IconPath.lock),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        controller.isPasswordVisible.value
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                        color: AppColors.textSecondary,
+                        size: 16,
+                      ),
+                      onPressed: controller.togglePasswordVisibility,
                     ),
-                    onPressed: controller.togglePasswordVisibility,
                   ),
                 ),
-              ),
-              SizedBox(height: 16.h),
-              LeftText(title: 'Re-Enter New Password'),
-              SizedBox(height: 6.h),
-              Obx(
-                    () => CustomTextField(
-                  obscureText: controller.isComPasswordVisible.value,
-                  controller: controller.confirmPasswordTEController,
-                  hintText: '',
-                  prefixIcon: Image.asset(IconPath.lock),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      controller.isComPasswordVisible.value
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      color: AppColors.textSecondary,
-                      size: 16,
+                SizedBox(height: 16.h),
+                LeftText(title: 'Re-Enter New Password'),
+                SizedBox(height: 6.h),
+                Obx(
+                      () => CustomTextField(
+                    obscureText: controller.isComPasswordVisible.value,
+                    controller: controller.confirmPasswordTEController,
+                    hintText: '',
+                    prefixIcon: Image.asset(IconPath.lock),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        controller.isComPasswordVisible.value
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                        color: AppColors.textSecondary,
+                        size: 16,
+                      ),
+                      onPressed: controller.toggleComPasswordVisibility,
                     ),
-                    onPressed: controller.toggleComPasswordVisibility,
                   ),
                 ),
-              ),
 
-              SizedBox(height: 40.h),
+                SizedBox(height: 40.h),
 
-              /// button
-              CustomButton(
-                onPressed:
-                ()=> Get.offAllNamed(Routes.LOGIN),
-                title: "Save Password",
-              ),
-            ],
+                /// button
+                CustomButton(
+                  onPressed:
+                  ()=> Get.offAllNamed(Routes.LOGIN),
+                  title: "Save Password",
+                ),
+              ],
+            ),
           ),
         ),
       ),

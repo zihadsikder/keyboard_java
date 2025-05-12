@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:keyboard_java/core/utils/constants/app_sizer.dart';
-
 import '../../../../core/common/widgets/custom_submit_button.dart';
 import '../../../../core/common/widgets/custom_text.dart';
 import '../../../../core/common/widgets/custom_textformfield.dart';
@@ -151,7 +150,25 @@ class SignUpScreen extends GetView<SingUpController> {
                 SizedBox(height: 40.h),
 
                 /// Button
-                CustomButton(onPressed: () {}, title: "Sign Up"),
+                CustomButton(
+                    onPressed: () async {
+                      if(controller.nameTEController.text.isEmpty){
+                        Get.snackbar('Error', 'Please enter your name');
+                      }else if(controller.emailTEController.text.isEmpty){
+                        Get.snackbar('Error', 'Please enter your email');
+                      }else if(controller.phoneTEController.text.isEmpty){
+                        Get.snackbar('Error', 'Please enter your phone number');
+                      }else if(controller.genderTEController.text.isEmpty){
+                        Get.snackbar('Error', 'Please enter your gender');
+                      }else if(controller.dobTEController.text.isEmpty){
+                        Get.snackbar('Error', 'Please enter your date of birth');
+                      }else if(controller.passwordTEController.text.isEmpty){
+                        Get.snackbar('Error', 'Please enter your password');
+                      }else {
+                        await controller.signUp();
+                      }
+                    },
+                    title: "Sign Up"),
                 SizedBox(height: 16.h),
                 OnTapRow(
                   onTap: () {

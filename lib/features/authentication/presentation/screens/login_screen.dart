@@ -119,8 +119,9 @@ class LoginScreen extends GetView<LoginController> {
                 
                     /// button
                     CustomButton(
-                      onPressed:
-                      ()=> Get.to(()=> BottomNevScreen()),
+                      onPressed: () async{
+                        await controller.signIn();
+                      },
                       title: "Sign in",
                     ),
                     const Spacer(),

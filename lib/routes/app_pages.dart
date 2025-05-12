@@ -45,15 +45,15 @@ class AppPages {
     ),
     GetPage(
       name: Routes.FORGET_PASSWORD,
-      page: () => const ForgetPasswordScreen(),
+      page: () =>  ForgetPasswordScreen(),
     ),
     GetPage(
       name: Routes.OTP_VERIFICATION,
-      page: () => const OtpVerificationScreen(),
+      page: () =>  OtpVerificationScreen(email: ''),
     ),
     GetPage(
       name: Routes.RESET_PASSWORD,
-      page: () => const ResetPasswordScreen(),
+      page: () =>  ResetPasswordScreen(),
     ),
     GetPage(
       name: Routes.HOME,

@@ -10,12 +10,14 @@ import '../../../../core/common/widgets/custom_text.dart';
 
 import '../../../../core/utils/constants/app_colors.dart';
 import '../../../../core/utils/constants/logo_path.dart';
-import '../../../../routes/app_pages.dart';
 import '../../controllers/otp_verification_controller.dart';
 
 
 class OtpVerificationScreen extends GetView<OtpVerifyController> {
-  const OtpVerificationScreen({super.key});
+   OtpVerificationScreen({super.key,required this.email,});
+
+  final String email;
+  final uId = Get.arguments;
 
   @override
   Widget build(BuildContext context) {
@@ -62,8 +64,11 @@ class OtpVerificationScreen extends GetView<OtpVerifyController> {
                 child: PinCodeTextField(
                   appContext: context,
                   length: 4,
-                  onChanged: (value) {},
-                  controller: TextEditingController(),
+                  onChanged: (value) {
+                    controller.otp.value= value;
+                    print('OTP changed: $controller.otp.value');
+                  },
+
                   pinTheme: PinTheme(
                     shape: PinCodeFieldShape.box,
                     borderRadius: BorderRadius.circular(15.h),
@@ -86,11 +91,22 @@ class OtpVerificationScreen extends GetView<OtpVerifyController> {
 
               /// button
               CustomButton(
-                onPressed:
-                ()=> Get.toNamed(Routes.RESET_PASSWORD),
+                onPressed:(){
+                  controller.verifyOtp(uId);
+                },
                 title: "Submit Code",
               ),
               SizedBox(height: 36.h),
+              CustomText(
+                text: 'Resend Code',
+                fontSize: 15.sp,
+                fontWeight: FontWeight.w700,
+                decoration: TextDecoration.underline,
+                decorationthickness: 3,
+                decorationColor: Color(0xff035551),
+                color: Color(0xff035551),
+              )
+              /*
               Obx(() {
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -108,8 +124,8 @@ class OtpVerificationScreen extends GetView<OtpVerifyController> {
                       onTap:
                           controller.isClickable.value
                               ? () {
-                                controller.resendOtp();
-                                //controller.resetTimer();
+                                //controller.resendOtp(uId);
+
                               }
                               : null,
                       child: CustomText(
@@ -127,6 +143,8 @@ class OtpVerificationScreen extends GetView<OtpVerifyController> {
                   ],
                 );
               }),
+
+               */
             ],
           ),
         ),
