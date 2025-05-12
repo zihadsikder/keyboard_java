@@ -1,3 +1,4 @@
+
 import 'package:get/get.dart';
 import '../../models/setting_model.dart';
 import '../../services/keyboard_service.dart';
@@ -29,7 +30,7 @@ class SettingsController extends GetxController {
     await _saveAndUpdateSettings();
   }
 
-  Future<void> toggleQuickPrediction(bool value) async {
+  Future<void> toggleQuickPredictionInsert(bool value) async {
     settings.update((val) {
       val?.quickPredictionInsert = value;
     });
@@ -66,6 +67,9 @@ class SettingsController extends GetxController {
       // Update the keyboard service
       await KeyboardService.updateKeyboardSettings(settings.value);
 
+      // Send a broadcast to notify the keyboard service
+      await KeyboardService.sendSettingsChangedBroadcast();
+
       Get.snackbar(
         'Settings Updated',
         'Your keyboard settings have been updated',
@@ -83,3 +87,7 @@ class SettingsController extends GetxController {
     }
   }
 }
+
+
+
+
