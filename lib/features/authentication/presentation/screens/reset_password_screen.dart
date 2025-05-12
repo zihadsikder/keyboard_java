@@ -2,22 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:keyboard_java/core/utils/constants/app_sizer.dart';
+import 'package:keyboard_java/features/authentication/controllers/reset_password_controller.dart';
 import '../../../../core/common/widgets/custom_submit_button.dart';
 import '../../../../core/common/widgets/custom_text.dart';
 import '../../../../core/common/widgets/custom_textformfield.dart';
 import '../../../../core/utils/constants/app_colors.dart';
 import '../../../../core/utils/constants/icon_path.dart';
 import '../../../../core/utils/constants/logo_path.dart';
-
 import '../../../../routes/app_pages.dart';
 import '../../controllers/forget_password_controller.dart';
 import '../widgets/left_text.dart';
 
 class ResetPasswordScreen extends GetView<ForgetPasswordController> {
-   ResetPasswordScreen({super.key});
+   ResetPasswordScreen({super.key, required this.resetPasswordToken,});
+
+   final ResetPasswordController resetPasswordController = Get.put(ResetPasswordController());
 
    final _formKey = GlobalKey<FormState>();
    final token = Get.arguments?["token"];
+   final String resetPasswordToken ;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +65,7 @@ class ResetPasswordScreen extends GetView<ForgetPasswordController> {
                 Obx(
                       () => CustomTextField(
                     obscureText: controller.isPasswordVisible.value,
-                    controller: controller.passwordTEController,
+                    controller: resetPasswordController.passwordController,
                     hintText: '',
                     prefixIcon: Image.asset(IconPath.lock),
                     suffixIcon: IconButton(
@@ -83,7 +86,7 @@ class ResetPasswordScreen extends GetView<ForgetPasswordController> {
                 Obx(
                       () => CustomTextField(
                     obscureText: controller.isComPasswordVisible.value,
-                    controller: controller.confirmPasswordTEController,
+                    controller: resetPasswordController.newPasswordController,
                     hintText: '',
                     prefixIcon: Image.asset(IconPath.lock),
                     suffixIcon: IconButton(
@@ -103,8 +106,11 @@ class ResetPasswordScreen extends GetView<ForgetPasswordController> {
 
                 /// button
                 CustomButton(
-                  onPressed:
-                  ()=> Get.offAllNamed(Routes.LOGIN),
+                  onPressed: () {
+                    if (_formKey.currentState!.validate()) {
+                      resetPasswordController.resetPassword(resetPasswordToken);
+                    }
+                  },
                   title: "Save Password",
                 ),
               ],
