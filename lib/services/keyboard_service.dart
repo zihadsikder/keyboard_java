@@ -216,4 +216,12 @@ class KeyboardService {
   static Stream<bool> get keyboardStatusStream {
     return _eventChannel.receiveBroadcastStream().map<bool>((dynamic event) => event as bool);
   }
+  /// Send settings changed broadcast
+  static Future<void> sendSettingsChangedBroadcast() async {
+    try {
+      await _channel.invokeMethod('sendSettingsChangedBroadcast');
+    } catch (e) {
+      print('Error sending settings changed broadcast: $e');
+    }
+  }
 }

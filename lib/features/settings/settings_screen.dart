@@ -49,7 +49,8 @@ class SettingsScreen extends GetView<SettingsController> {
                       title: 'Quick prediction insert',
                       description: 'Tapping the spacebar will insert the middle prediction, even when you haven\'t entered',
                       value: controller.settings.value.quickPredictionInsert,
-                      onChanged: controller.toggleQuickPrediction,
+                      //onChanged: controller.toggleQuickPrediction,
+                      onChanged: controller.toggleQuickPredictionInsert,
                     ),
 
                     _buildSettingItem(

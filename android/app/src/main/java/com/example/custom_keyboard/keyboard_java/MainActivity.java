@@ -109,34 +109,17 @@ public class MainActivity extends FlutterActivity {
         Intent intent = new Intent(CustomKeyboardService.ACTION_THEME_CHANGED);
         sendBroadcast(intent);
     }
-
-//    private void updateKeyboardSettings(Object arguments) {
-//        if (arguments instanceof Map) {
-//            Map<String, Object> settingsData = (Map<String, Object>) arguments;
-//
-//            try {
-//                // Convert to JSON for storage
-//                JSONObject settingsJson = new JSONObject();
-//                settingsJson.put("autoCorrect", settingsData.get("autoCorrect"));
-//                settingsJson.put("quickPredictionInsert", settingsData.get("quickPredictionInsert"));
-//                settingsJson.put("showNumberRow", settingsData.get("showNumberRow"));
-//                settingsJson.put("accentedCharacters", settingsData.get("accentedCharacters"));
-//                settingsJson.put("longPressAccents", settingsData.get("longPressAccents"));
-//
-//                // Save to SharedPreferences
-//                SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-//                SharedPreferences.Editor editor = prefs.edit();
-//                editor.putString(SETTINGS_KEY, settingsJson.toString());
-//                editor.apply();
-//
-//                // Broadcast to the keyboard service that settings have changed
-//                Intent intent = new Intent(CustomKeyboardService.ACTION_SETTINGS_CHANGED);
-//                sendBroadcast(intent);
-//            } catch (JSONException e) {
-//                e.printStackTrace();
-//            }
-//        }
-//    }
+    private void sendSettingsChangedBroadcast(MethodCall call, Result result) {
+        try {
+            // Send broadcast to notify keyboard service that settings have changed
+            Intent intent = new Intent(CustomKeyboardService.ACTION_SETTINGS_CHANGED);
+            sendBroadcast(intent);
+            result.success(true);
+        } catch (Exception e) {
+            Log.e(TAG, "sendSettingsChangedBroadcast: Error sending broadcast", e);
+            result.error("ERROR", e.getMessage(), null);
+        }
+    }
 
     @Override
     public void configureFlutterEngine(@NonNull FlutterEngine flutterEngine) {
@@ -154,6 +137,9 @@ public class MainActivity extends FlutterActivity {
                                 case "openOverlaySettings":
                                     openOverlaySettings();
                                     result.success(null);
+                                    break;
+                                case "sendSettingsChangedBroadcast":
+                                    sendSettingsChangedBroadcast(call, result);
                                     break;
                                 case "saveTheme":
                                     saveTheme(call, result);
