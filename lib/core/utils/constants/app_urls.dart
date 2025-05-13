@@ -7,5 +7,7 @@ class AppUrls {
   static const String forgotPassword = '$_baseUrl/auth/forgot-password';
   static const String verifyOtp = '$_baseUrl/auth/verify-reset-password-otp';
   static const String resetPassword = '$_baseUrl/auth/reset-password';
+  static const String getProfile = '$_baseUrl/users/me';
+  static const String updateProfile = '$_baseUrl/users/update';
 
 }

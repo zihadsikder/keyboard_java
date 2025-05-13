@@ -1,6 +1,9 @@
 // ignore_for_file: file_names
 
 import 'dart:developer';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:keyboard_java/features/authentication/presentation/screens/login_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthService {
@@ -53,7 +56,7 @@ class AuthService {
 
   // Navigate to the login screen (e.g., after logout or token expiry)
   static Future<void> goToLogin() async {
-    // Get.offAllNamed('/login');
+    Get.offAll(()=> LoginScreen());
   }
 
   // Getter for token
