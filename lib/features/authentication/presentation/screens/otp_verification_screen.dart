@@ -14,7 +14,7 @@ import '../../controllers/otp_verification_controller.dart';
 
 
 class OtpVerificationScreen extends GetView<OtpVerifyController> {
-   OtpVerificationScreen({super.key,required this.email,});
+  OtpVerificationScreen({super.key,required this.email,});
 
   final String email;
   final uId = Get.arguments;
@@ -64,10 +64,7 @@ class OtpVerificationScreen extends GetView<OtpVerifyController> {
                 child: PinCodeTextField(
                   appContext: context,
                   length: 4,
-                  onChanged: (value) {
-                    controller.otp.value= value;
-                    print('OTP changed: $controller.otp.value');
-                  },
+                 controller: controller.otpTEController,
 
                   pinTheme: PinTheme(
                     shape: PinCodeFieldShape.box,
@@ -92,19 +89,29 @@ class OtpVerificationScreen extends GetView<OtpVerifyController> {
               /// button
               CustomButton(
                 onPressed:(){
-                  controller.verifyOtp(uId);
+                  final otpText = controller.otpTEController.text.trim();
+                  final otpCode = int.tryParse(otpText);
+                  if (otpCode != null) {
+                    controller.verifyOtp(uId, otpCode);
+
+                  }
                 },
                 title: "Submit Code",
               ),
               SizedBox(height: 36.h),
-              CustomText(
-                text: 'Resend Code',
-                fontSize: 15.sp,
-                fontWeight: FontWeight.w700,
-                decoration: TextDecoration.underline,
-                decorationthickness: 3,
-                decorationColor: Color(0xff035551),
-                color: Color(0xff035551),
+              InkWell(
+                onTap: (){
+                  controller.resendOtp(email);
+                },
+                child: CustomText(
+                  text: 'Resend Code',
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w700,
+                  decoration: TextDecoration.underline,
+                  decorationthickness: 3,
+                  decorationColor: Color(0xff035551),
+                  color: Color(0xff035551),
+                ),
               )
               /*
               Obx(() {
