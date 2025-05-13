@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:get/get.dart';
@@ -43,18 +45,22 @@ class LoginController extends GetxController{
       if(response.isSuccess){
         String token = response.responseData['data']['accessToken'];
 
-        if(token != null){
+        if (token != null) {
           await AuthService.saveToken(token);
-          if(Get.isDialogOpen == true){
+          if (Get.isDialogOpen == true) {
             Get.back();
           }
+          log('the response is ${response.responseData}');
+          log('the token is $token');
+          Get.offAll(()=> BottomNevScreen());
         }
-       Get.offAll(()=> BottomNevScreen()); // NavBar hobe
+
+       Get.offAll(()=> BottomNevScreen());
       }else{
         if(Get.isDialogOpen == true){
           Get.back();
         }
-        AppSnackBar.showError('Invalid email or password');
+        AppSnackBar.showError(response.errorMessage);
       }
 
     }catch(e){

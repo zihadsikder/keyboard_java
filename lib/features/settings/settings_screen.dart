@@ -4,6 +4,7 @@ import 'package:keyboard_java/core/utils/constants/app_sizer.dart';
 import 'package:keyboard_java/features/settings/settings_controller.dart';
 
 import '../../core/common/widgets/custom_text.dart';
+
 import '../../core/utils/constants/app_colors.dart';
 
 class SettingsScreen extends GetView<SettingsController> {
@@ -18,6 +19,7 @@ class SettingsScreen extends GetView<SettingsController> {
         title: CustomText(text: 'Settings', fontWeight: FontWeight.w700),
         centerTitle: true,
         backgroundColor: AppColors.backgroundLight,
+
       ),
       body: Obx(
             () => controller.isLoading.value

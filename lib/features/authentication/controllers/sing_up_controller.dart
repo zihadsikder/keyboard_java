@@ -66,7 +66,7 @@ class SingUpController extends GetxController{
         if(Get.isDialogOpen == true){
           Get.back();
         }
-        AppSnackBar.showError('Email already exists. Please login or try different email.');
+        AppSnackBar.showError(response.errorMessage);
       }else{
         if(Get.isDialogOpen == true){
           Get.back();
