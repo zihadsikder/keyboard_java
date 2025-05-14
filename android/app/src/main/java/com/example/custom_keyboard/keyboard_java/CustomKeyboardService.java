@@ -13,6 +13,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.view.MotionEvent;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -770,20 +771,59 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "applyThemeToButton: Error applying theme to button", e);
         }
     }
-
+    // This method handles setting click listeners for buttons, including backspace key
     private void setButtonClickListener(View parentView, int buttonId) {
         try {
             if (buttonId == 0) return; // Skip invalid IDs
 
             Button button = parentView.findViewById(buttonId);
             if (button != null) {
+                // For normal tap behavior
                 button.setOnClickListener(this);
+
+                // Determine resource name for the button
+                String resourceName = getResources().getResourceEntryName(buttonId);
+                Log.d(TAG, "setButtonClickListener: Resource name for button ID " + buttonId + " is " + resourceName);
+
+                // Check if it's the backspace button and add long press functionality
+                if (resourceName != null && resourceName.contains("key_backspace")) {
+                    setBackspaceLongPressListener(button);
+                }
             }
         } catch (Exception e) {
             Log.e(TAG, "setButtonClickListener: Error setting listener for button ID: " + buttonId, e);
         }
     }
 
+    // This method handles long press behavior for the backspace key
+    private void setBackspaceLongPressListener(Button backspaceButton) {
+        final Handler handler = new Handler();
+        final Runnable backspaceRunnable = new Runnable() {
+            @Override
+            public void run() {
+                InputConnection inputConnection = getCurrentInputConnection();
+                if (inputConnection != null) {
+                    inputConnection.deleteSurroundingText(1, 0); // Delete one character
+                    handler.postDelayed(this, 50); // Repeat every 50ms
+                }
+            }
+        };
+
+        backspaceButton.setOnLongClickListener(v -> {
+            // Start the long press action
+            handler.post(backspaceRunnable);
+            return true; // Indicate long press is consumed
+        });
+
+        // Add touch listener to stop the handler when the button is released
+        backspaceButton.setOnTouchListener((v, event) -> {
+            if (event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL) {
+                handler.removeCallbacks(backspaceRunnable); // Stop the repeating action
+                Log.d(TAG, "Backspace long press released, stopping continuous deletion");
+            }
+            return false; // Allow other touch events to propagate
+        });
+    }
     @Override
     public void onClick(View view) {
         try {
@@ -791,8 +831,8 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             if (inputConnection == null) return;
 
             int id = view.getId();
-            //String resourceName = "";
-            String resourceName = getResources().getResourceEntryName(id);
+            String resourceName = "";
+            //String resourceName = getResources().getResourceEntryName(id);
             try {
                 resourceName = getResources().getResourceEntryName(id);
                 Log.d(TAG, "onClick: Button clicked with resource name: " + resourceName);
@@ -805,7 +845,7 @@ public class CustomKeyboardService extends InputMethodService implements View.On
 
             // Handle special keys
             if (resourceName.contains("key_backspace")) {
-                inputConnection.deleteSurroundingText(1, 0);
+                inputConnection.deleteSurroundingText(1, 0); // Remove one character on tap
                 return;
             } else if (resourceName.contains("key_enter")) {
                 inputConnection.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER));

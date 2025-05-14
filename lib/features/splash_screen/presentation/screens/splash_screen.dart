@@ -22,7 +22,7 @@ class SplashScreen extends StatelessWidget {
       backgroundColor: AppColors.backgroundLight,
       body: Center(
         child: SvgPicture.asset(
-          LogoPath.logoSvg,
+          LogoPath.logoFinal,
           width: 200,
           height: 200,
         ),
