@@ -298,36 +298,48 @@ public class CustomKeyboardService extends InputMethodService implements View.On
                 return lettersView;
         }
     }
+    private void resetLayoutState() {
+        isCapsLockOn = false;  // reset caps lock state
+        isSymbolsShown = false; // reset symbol state
+        // reset any other relevant flags
+    }
 
     private void switchKeyboardLayout(int layout) {
         Log.d(TAG, "switchKeyboardLayout: Switching to layout: " + layout);
+
+        // Reset all layout-related flags
+        resetLayoutState();
+
         if (currentKeyboardLayout == layout) {
             return;
         }
 
-        try {
-            currentKeyboardLayout = layout;
-            keyboardView = getCurrentKeyboardView();
+        currentKeyboardLayout = layout;
 
-            // Create a new container and add the current keyboard view
-            LinearLayout container = new LinearLayout(this);
-            container.setLayoutParams(new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-            ));
-            container.setOrientation(LinearLayout.VERTICAL);
-
-            // Apply theme to the current view
-            applyThemeToView(keyboardView);
-
-            // Add the current keyboard view to the container
-            container.addView(keyboardView);
-
-            // Set the container as the input view
-            setInputView(container);
-        } catch (Exception e) {
-            Log.e(TAG, "switchKeyboardLayout: Error switching keyboard layout", e);
+        // Check if the keyboardView already has a parent and remove it
+        if (keyboardView != null && keyboardView.getParent() != null) {
+            ((ViewGroup) keyboardView.getParent()).removeView(keyboardView);
         }
+
+        // Get the new keyboard view
+        keyboardView = getCurrentKeyboardView();
+
+        // Create a new container for the keyboard view
+        LinearLayout container = new LinearLayout(this);
+        container.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        ));
+        container.setOrientation(LinearLayout.VERTICAL);
+
+        // Re-apply theme and listeners
+        applyThemeToView(keyboardView);
+
+        // Add the keyboard view to the new container
+        container.addView(keyboardView);
+
+        // Set the input view to the container
+        setInputView(container);
     }
 
     // Helper method to get resource ID by name and type
@@ -779,7 +791,8 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             if (inputConnection == null) return;
 
             int id = view.getId();
-            String resourceName = "";
+            //String resourceName = "";
+            String resourceName = getResources().getResourceEntryName(id);
             try {
                 resourceName = getResources().getResourceEntryName(id);
                 Log.d(TAG, "onClick: Button clicked with resource name: " + resourceName);
@@ -812,8 +825,8 @@ public class CustomKeyboardService extends InputMethodService implements View.On
                 Log.d(TAG, "onClick: Switching to symbols layout");
                 switchKeyboardLayout(KEYBOARD_SYMBOLS);
                 return;
-            } else if (resourceName.contains("key_abc")) {
-                Log.d(TAG, "onClick: Switching to letters layout");
+            } else if (resourceName.equals("key_abc")) {
+                Log.d(TAG, "onClick: Switching to ABC (letters) layout");
                 switchKeyboardLayout(KEYBOARD_LETTERS);
                 return;
             } else if (resourceName.equals("key_123")) {
