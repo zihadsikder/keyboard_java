@@ -4,4 +4,5 @@ class LogoPath{
   static const  String _basePath='assets/logos';
   static const  String logoPng='$_basePath/logo.png';
   static const  String logoSvg='$_basePath/logo.svg';
+  static const  String logoFinal='$_basePath/logoUpdate.svg';
 }

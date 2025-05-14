@@ -38,7 +38,7 @@ class LoginScreen extends GetView<LoginController> {
                 children: [
                   Center(
                     child: SvgPicture.asset(
-                      LogoPath.logoSvg,
+                      LogoPath.logoFinal,
                       height: 67.h,
                       width: 84.w,
                     ),
