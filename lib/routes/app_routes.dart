@@ -4,6 +4,7 @@ abstract class Routes {
   static const INITIAL = '/';
   static const LOGIN = '/login';
   static const NAVBER = '/nav_bar';
+
   static const SIGN_UP = '/sign-up';
   static const FORGET_PASSWORD = '/forget-password';
   static const OTP_VERIFICATION = '/otp-verification';
