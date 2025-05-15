@@ -39,8 +39,8 @@ class LoginScreen extends GetView<LoginController> {
                   Center(
                     child: Image.asset(
                       LogoPath.logoFinalPng,
-                      height: 67.h,
-                      width: 84.w,
+                      height: 80.h,
+                      width: 120.w,
                     ),
                   ),
                   Padding(

@@ -10,34 +10,41 @@ import '../../authentication/presentation/screens/login_screen.dart';
 class SplashController extends GetxController {
   // Flag to ensure navigation happens only once
   final _isNavigationComplete = false.obs;
+  Timer? _timer; // Store the timer to cancel if needed
 
   @override
   void onInit() {
     super.onInit();
-    navigateToHomeScreen();
+    if (!_isNavigationComplete.value) {
+      _startSplashTimer();
+    }
   }
 
   void _startSplashTimer() {
+    // Cancel any existing timer to avoid duplicates
+    _timer?.cancel();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Timer(const Duration(seconds: 2), navigateToHomeScreen);
+      _timer = Timer(const Duration(seconds: 2), () {
+        navigateToHomeScreen();
+      });
     });
   }
 
   void navigateToHomeScreen() async {
-    if (_isNavigationComplete.value) return; // Prevent re-navigation
+    if (_isNavigationComplete.value || Get.currentRoute == '/login' || Get.currentRoute == '/nav_bar') {
+      return; // Exit if navigation is complete or already on target screen
+    }
 
     await Future.delayed(const Duration(seconds: 1));
     if (AuthService.hasToken()) {
       log("User is logged in ${AuthService.hasToken()}");
       Get.offAll(() => BottomNevScreen(),
-        // Navigate to nav bar if authenticated
         transition: Transition.fade,
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOut,
       );
     } else {
       Get.offAll(() => const LoginScreen(),
-        // Navigate to login if not authenticated
         transition: Transition.fade,
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOut,
@@ -48,6 +55,7 @@ class SplashController extends GetxController {
 
   @override
   void onClose() {
+    _timer?.cancel(); // Cancel timer on close
     _isNavigationComplete.close(); // Clean up the observable
     super.onClose();
   }

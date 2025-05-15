@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:keyboard_java/features/how_to_use/presentation/screen/how_to_use_screen.dart';
+import 'package:keyboard_java/features/nav_bar/presentation/screens/nav_bar.dart';
 
 
 
@@ -38,6 +39,10 @@ class AppPages {
     GetPage(
       name: Routes.LOGIN,
       page: () => const LoginScreen(),
+    ),
+    GetPage(
+      name: Routes.NAVBER,
+      page: () => const BottomNevScreen(),
     ),
     GetPage(
       name: Routes.SIGN_UP,
