@@ -119,7 +119,7 @@ class TemplatesScreen extends GetView<TemplatesController> {
                                   ),
                                   SizedBox(height: 8),
                                   Text(
-                                    template.text ?? '',
+                                    template.description ?? '',
                                     style: TextStyle(fontSize: 16),
                                   ),
                                   SizedBox(height: 16),
@@ -139,20 +139,22 @@ class TemplatesScreen extends GetView<TemplatesController> {
                                       ),
                                       OutlinedButton.icon(
                                         onPressed: () async {
-                                          final confirm = await Get.dialog<bool>(
-                                            AlertDialog(
-                                              title: Text('Confirm Delete'),
-                                              content: Text('Are you sure you want to delete this template?'),
-                                              actions: [
-                                                TextButton(onPressed: () => Get.back(result: false), child: Text('Cancel')),
-                                                TextButton(onPressed: () => Get.back(result: true), child: Text('Delete')),
-                                              ],
-                                            ),
-                                          );
-                                          if (confirm == true) {
-                                            controller.deleteTemplate(template.id.toString());
-                                            Get.back();
-                                          }
+                                          // final confirm = await Get.dialog<bool>(
+                                          //   AlertDialog(
+                                          //     title: Text('Confirm Delete'),
+                                          //     content: Text('Are you sure you want to delete this template?'),
+                                          //     actions: [
+                                          //       TextButton(onPressed: () => Get.back(result: false), child: Text('Cancel')),
+                                          //       TextButton(onPressed: () => Get.back(result: true), child: Text('Delete')),
+                                          //     ],
+                                          //   ),
+                                          // );
+                                          // if (confirm == true) {
+                                          //   controller.deleteTemplate(template.id.toString());
+                                          //   Get.back();
+                                          // }
+                                          controller.deleteTemplate(template.id.toString());
+                                          Get.back();
                                         },
                                         icon: Icon(Icons.delete),
                                         label: Text('Delete'),

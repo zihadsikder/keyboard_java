@@ -141,7 +141,7 @@ class TemplatesController extends GetxController {
     try {
       final Map<String, String> requestBody = {
         "name": nameController.text.trim(),
-        "text": descriptionController.text.trim(),
+        "description": descriptionController.text.trim(),
       };
 
       String? token = AuthService.token;
@@ -158,10 +158,11 @@ class TemplatesController extends GetxController {
 
       if (response.isSuccess && response.responseData?['id'] != null) {
         final newTemplate = TemplateModel(
-          id: response.responseData['id'].toString(),// use server ID if provided
-          name: nameController.text.trim(),
-          text: descriptionController.text.trim(),
-          createdAt: DateTime.now(),
+            id: response.responseData['data']['id'].toString(),
+            name: nameController.text.trim(),
+            description: descriptionController.text.trim(),
+            userId: response.responseData['data']['userId']?.toString(),
+            createdAt: DateTime.parse(response.responseData['data']['createdAt']),
         );
 
         templates.add(newTemplate);
@@ -171,6 +172,9 @@ class TemplatesController extends GetxController {
 
         if (success) {
           await setActiveTemplate(newTemplate.id.toString());
+          if (Get.isDialogOpen == true) {
+            Get.back();
+          }
           Get.snackbar(
             'Template Saved',
             'Your template has been saved and is ready to use',
@@ -183,7 +187,6 @@ class TemplatesController extends GetxController {
             snackPosition: SnackPosition.BOTTOM,
           );
         }
-
         return true;
       } else {
         final errorMessage = response.errorMessage;
