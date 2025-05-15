@@ -22,7 +22,7 @@ class TemplateListItem extends StatelessWidget {
       onTap: () {
         onTap();
         // Set this template as active when tapped
-        controller.setActiveTemplate(template.id);
+        controller.setActiveTemplate(template.id.toString());
       },
       child: Obx(() {
         final isSelected = controller.activeTemplateId.value == template.id;
@@ -42,7 +42,7 @@ class TemplateListItem extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  template.name,
+                  template.name ?? '',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,

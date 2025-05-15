@@ -39,8 +39,11 @@ class ProfileScreen extends GetView<ProfileController> {
       body: Obx(
           (){
             final profile = controller.profileData.value.data;
-            if (profile == null) {
+            if (controller.inProgress.value) {
               return const Center(child: CircularProgressIndicator());
+            }
+            if (profile == null) {
+              return const Center(child: Text('An Unexpected Server Error!'));
             }
            return SafeArea(
 
@@ -133,6 +136,7 @@ class ProfileScreen extends GetView<ProfileController> {
                       LeftText(title: 'Gender'),
                       SizedBox(height: 6.h),
                       CustomTextField(
+                        readOnly: true,
                         controller: controller.genderTEController..text = controller.profileData.value.data?.gender ?? 'N/A',
                         hintText: '',
                         keyboardType: TextInputType.text,
@@ -143,6 +147,7 @@ class ProfileScreen extends GetView<ProfileController> {
                       LeftText(title: 'Date of Birth'),
                       SizedBox(height: 6.h),
                       CustomTextField(
+                        readOnly: true,
                         controller: controller.dobTEController
                           ..text = controller.profileData.value.data?.dateOfBirth ?? 'N/A',
                               // Format date to `dd MMM yyyy` (e.g., 12 Oct 2025)

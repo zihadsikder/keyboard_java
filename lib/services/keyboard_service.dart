@@ -155,8 +155,8 @@ class KeyboardService {
       final List<Map<String, dynamic>> templateMaps = templates.map((template) => {
         'id': template.id,
         'name': template.name,
-        'description': template.description,
-        'created_at': template.createdAt.toIso8601String(),
+        'description': template.text,
+        'created_at': template.createdAt.toString(),
       }).toList();
 
       // Send templates to native code

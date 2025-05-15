@@ -23,58 +23,58 @@ class LoginController extends GetxController{
     isPasswordVisible.value = !isPasswordVisible.value;
   }
 
-  void signIn() {
-    Get.offAll(()=> BottomNevScreen());
-  }
-
-  // Future<void> signIn1() async{
-  //   try{
-  //     Get.dialog(
-  //         Center(
-  //           child: SpinKitFadingCircle(
-  //             color: AppColors.primary,
-  //             size: 40,
-  //           ),
-  //         ),
-  //         barrierDismissible: false
-  //     );
-  //
-  //     final Map<String, String> requestBody = {
-  //       "email" : emailTEController.text.trim(),
-  //       "password" : passwordEController.text.trim()
-  //     };
-  //
-  //     final response = await NetworkCaller().postRequest(AppUrls.login, body: requestBody);
-  //
-  //     if(response.isSuccess){
-  //       String token = response.responseData['data']['accessToken'];
-  //
-  //       if (token != null) {
-  //         await AuthService.saveToken(token);
-  //         if (Get.isDialogOpen == true) {
-  //           Get.back();
-  //         }
-  //         log('the response is ${response.responseData}');
-  //         log('the token is $token');
-  //         Get.offAll(()=> BottomNevScreen());
-  //       }
-  //
-  //      Get.offAll(()=> BottomNevScreen());
-  //     }else{
-  //       if(Get.isDialogOpen == true){
-  //         Get.back();
-  //       }
-  //       AppSnackBar.showError(response.errorMessage);
-  //     }
-  //
-  //   }catch(e){
-  //     AppLoggerHelper.error('Error $e');
-  //   }finally{
-  //     if(Get.isDialogOpen == true){
-  //       Get.back();
-  //     }
-  //   }
+  // void signIn() {
+  //   Get.offAll(()=> BottomNevScreen());
   // }
+
+  Future<void> signIn() async{
+    try{
+      Get.dialog(
+          Center(
+            child: SpinKitFadingCircle(
+              color: AppColors.primary,
+              size: 40,
+            ),
+          ),
+          barrierDismissible: false
+      );
+
+      final Map<String, String> requestBody = {
+        "email" : emailTEController.text.trim(),
+        "password" : passwordEController.text.trim()
+      };
+
+      final response = await NetworkCaller().postRequest(AppUrls.login, body: requestBody);
+
+      if(response.isSuccess){
+        String token = response.responseData['data']['accessToken'];
+
+        if (token != null) {
+          await AuthService.saveToken(token);
+          if (Get.isDialogOpen == true) {
+            Get.back();
+          }
+          log('the response is ${response.responseData}');
+          log('the token is $token');
+          Get.offAll(()=> BottomNevScreen());
+        }
+
+       Get.offAll(()=> BottomNevScreen());
+      }else{
+        if(Get.isDialogOpen == true){
+          Get.back();
+        }
+        AppSnackBar.showError(response.errorMessage);
+      }
+
+    }catch(e){
+      AppLoggerHelper.error('Error $e');
+    }finally{
+      if(Get.isDialogOpen == true){
+        Get.back();
+      }
+    }
+  }
 
 
 }
