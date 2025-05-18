@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
@@ -25,8 +26,9 @@ class TemplatesController extends GetxController {
   var selectedTemplate = ''.obs;
 
   @override
-  void onInit() {
+  void onInit()  {
     super.onInit();
+    //await StorageService.initialize(); // Initialize Hive
     loadTemplates();
     loadActiveTemplate();
     // Initialize the template body when text changes
@@ -114,7 +116,8 @@ class TemplatesController extends GetxController {
       isLoading.value = false;
     }
   }
-  /// create template function
+
+  /// Create template function
   Future<bool> saveTemplate() async {
     if (nameController.text.trim().isEmpty && descriptionController.text.trim().isEmpty) {
       Get.snackbar(
@@ -131,7 +134,7 @@ class TemplatesController extends GetxController {
     Get.dialog(
       Center(
         child: SpinKitFadingCircle(
-          color: AppColors.primary,
+          color: AppColors.secondary,
           size: 50.sp,
         ),
       ),
@@ -155,47 +158,80 @@ class TemplatesController extends GetxController {
       );
 
       log('Token: $token');
+      log('Full response: ${jsonEncode(response.responseData)}'); // Log the full response for debugging
 
-      if (response.isSuccess && response.responseData?['id'] != null) {
-        final newTemplate = TemplateModel(
+      if (response.isSuccess) {
+        // Check if responseData contains the expected structure
+        if (response.responseData != null && response.responseData['data'] != null && response.responseData['data']['id'] != null) {
+          final newTemplate = TemplateModel(
             id: response.responseData['data']['id'].toString(),
             name: nameController.text.trim(),
             description: descriptionController.text.trim(),
             userId: response.responseData['data']['userId']?.toString(),
-            createdAt: DateTime.parse(response.responseData['data']['createdAt']),
-        );
+            createdAt: DateTime.parse(response.responseData['data']['created_at'] ?? DateTime.now().toIso8601String()), // Use created_at and provide fallback
+          );
 
-        templates.add(newTemplate);
-        await StorageService.saveTemplates(templates);
+          templates.add(newTemplate);
+          await StorageService.saveTemplates(templates);
 
-        final success = await KeyboardService.updateKeyboardTemplates(templates);
+          final success = await KeyboardService.updateKeyboardTemplates(templates);
 
-        if (success) {
-          await setActiveTemplate(newTemplate.id.toString());
+          // Close the loading dialog immediately on success
           if (Get.isDialogOpen == true) {
             Get.back();
           }
-          Get.snackbar(
-            'Template Saved',
-            'Your template has been saved and is ready to use',
-            snackPosition: SnackPosition.BOTTOM,
-          );
+
+          if (success) {
+            await setActiveTemplate(newTemplate.id.toString());
+            Get.snackbar(
+              'Template Saved',
+              'Your template has been saved and is ready to use',
+              snackPosition: SnackPosition.BOTTOM,
+            );
+          } else {
+            Get.snackbar(
+              'Warning',
+              'Template was saved but may not apply immediately. Try restarting the keyboard.',
+              snackPosition: SnackPosition.BOTTOM,
+            );
+          }
+          return true;
         } else {
-          Get.snackbar(
-            'Warning',
-            'Template was saved but may not apply immediately. Try restarting the keyboard.',
-            snackPosition: SnackPosition.BOTTOM,
-          );
+          // Handle case where id is missing even though isSuccess is true
+          final errorMessage = 'Unexpected response: ID is missing in success response';
+          log("Failed: $errorMessage");
+
+          // Delay closing the dialog by 2 seconds
+          await Future.delayed(Duration(seconds: 2));
+          if (Get.isDialogOpen == true) {
+            Get.back();
+          }
+
+          AppSnackBar.showCustomErrorSnackBar(title: 'Error!', message: errorMessage);
+          return false;
         }
-        return true;
       } else {
-        final errorMessage = response.errorMessage;
+        final errorMessage = response.errorMessage ?? 'Unknown error occurred';
         log("Failed: $errorMessage");
+
+        // Delay closing the dialog by 2 seconds on error
+        await Future.delayed(Duration(seconds: 2));
+        if (Get.isDialogOpen == true) {
+          Get.back();
+        }
+
         AppSnackBar.showCustomErrorSnackBar(title: 'Error!', message: errorMessage);
         return false;
       }
     } catch (e) {
       log('Exception occurred: $e');
+
+      // Delay closing the dialog by 2 seconds on exception
+      await Future.delayed(Duration(seconds: 2));
+      if (Get.isDialogOpen == true) {
+        Get.back();
+      }
+
       Get.snackbar(
         'Error',
         'Failed to save template: $e',
@@ -203,14 +239,12 @@ class TemplatesController extends GetxController {
       );
       return false;
     } finally {
-      if (Get.isDialogOpen == true) {
-        Get.back();
-      }
       isLoading.value = false;
     }
   }
 
-  /// template delete function
+
+  /// Template delete function
   Future<void> deleteTemplate(String id) async {
     isLoading.value = true;
 
@@ -218,16 +252,18 @@ class TemplatesController extends GetxController {
     Get.dialog(
       Center(
         child: SpinKitFadingCircle(
-          color: AppColors.primary,
+          color: AppColors.secondary,
           size: 50.sp,
         ),
       ),
       barrierDismissible: false,
     );
 
+    String? token = AuthService.token;
+
     try {
       // Call the API to delete from server
-      final response = await NetworkCaller().deleteRequest(AppUrls.deleteTemplate(id), AuthService.token);
+      final response = await NetworkCaller().deleteRequest(AppUrls.deleteTemplate(id), 'Bearer $token');
 
       if (response.isSuccess) {
         // Remove from local list
@@ -244,6 +280,11 @@ class TemplatesController extends GetxController {
         // Update keyboard service
         final success = await KeyboardService.updateKeyboardTemplates(templates);
 
+        // Close the loading dialog immediately on success
+        if (Get.isDialogOpen == true) {
+          Get.back();
+        }
+
         if (success) {
           Get.snackbar(
             'Template Deleted',
@@ -259,6 +300,13 @@ class TemplatesController extends GetxController {
         }
       } else {
         AppLoggerHelper.error('Failed to delete Template from server.');
+
+        // Delay closing the dialog by 2 seconds on error
+        await Future.delayed(Duration(seconds: 2));
+        if (Get.isDialogOpen == true) {
+          Get.back();
+        }
+
         Get.snackbar(
           'Error',
           'Failed to delete template from server',
@@ -267,15 +315,19 @@ class TemplatesController extends GetxController {
       }
     } catch (e) {
       log('Error deleting template: $e');
+
+      // Delay closing the dialog by 2 seconds on exception
+      await Future.delayed(Duration(seconds: 2));
+      if (Get.isDialogOpen == true) {
+        Get.back();
+      }
+
       Get.snackbar(
         'Error',
         'Failed to delete template: $e',
         snackPosition: SnackPosition.BOTTOM,
       );
     } finally {
-      if (Get.isDialogOpen == true) {
-        Get.back();
-      }
       isLoading.value = false;
     }
   }
@@ -316,101 +368,4 @@ class TemplatesController extends GetxController {
       }
     }
   }
-
-
-
-
-
 }
-// /// create Template
-// void createTemplate() async {
-//   isLoading.value = true;
-//
-//   final Map<String, String> requestBody = {
-//     "name":  nameController.text.trim(),
-//     "text":descriptionController.text.trim(),
-//   };
-//
-//   try {
-//     // Show loading dialog
-//     Get.dialog(
-//       Center(
-//         child: SpinKitFadingCircle(
-//           color: AppColors.primary,
-//           size: 50.sp,
-//         ),
-//       ),
-//       barrierDismissible: false,
-//     );
-//
-//     log("Sending comment create request: $requestBody");
-//     String? token =  AuthService.token;
-//
-//     final response = await NetworkCaller().postRequest(
-//         AppUrls.createTemplate, body: requestBody,
-//         token: 'Bearer $token'
-//
-//     );
-//
-//     log('token:$token');
-//
-//     if (Get.isDialogOpen == true) {
-//       Get.back();
-//     }
-//     if (response.isSuccess) {
-//       log("Success: $response");
-//
-//     } else {
-//       String errorMessage = response.errorMessage;
-//       log("Failed: $errorMessage");
-//       AppSnackBar.showCustomErrorSnackBar(title: 'Error!', message: errorMessage);
-//
-//     }
-//   } catch (e) {
-//     log("Exception occurred: $e");
-//   } finally {
-//     isLoading.value = false;
-//     if (Get.isDialogOpen == true) {
-//       Get.back();
-//     }
-//   }
-// }
-
-// /// Delete Profile
-// Future<void> deleteTemplate(id) async {
-//   isLoading.value = true;
-//
-//   // Show loading dialog
-//   Get.dialog(
-//     Center(
-//       child: SpinKitFadingCircle(
-//         color: AppColors.primary,
-//         size: 50.sp,
-//       ),
-//     ),
-//     barrierDismissible: false,
-//   );
-//
-//   try {
-//     final response = await NetworkCaller().deleteRequest(AppUrls.deleteTemplate(id), AuthService.token);
-//
-//     if (response.isSuccess) {
-//       Get.snackbar('Success', 'Delete Successful');
-//       if (Get.isDialogOpen == true) {
-//       }
-//      getAllTemplate();
-//     } else {
-//       AppLoggerHelper.error('Failed to delete Template.');
-//       Get.snackbar('Error', 'Failed to delete Template');
-//     }
-//   } catch (e) {
-//     AppLoggerHelper.error('Error deleting Template: $e');
-//     Get.snackbar('Error', 'Error deleting Template. Please try again later.');
-//   } finally {
-//
-//     if (Get.isDialogOpen == true) {
-//       Get.back();
-//     }
-//     isLoading.value = false;
-//   }
-// }

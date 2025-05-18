@@ -6,12 +6,27 @@ import '../../services/storage_service.dart';
 
 class SettingsController extends GetxController {
   var settings = KeyboardSettingsModel().obs;
+  var isKeyboardEnabled = false.obs;
   var isLoading = false.obs;
 
   @override
   void onInit() {
     super.onInit();
     loadSettings();
+    checkKeyboardStatus();
+  }
+
+  Future<void> checkKeyboardStatus() async {
+    isLoading.value = true;
+    try {
+      isKeyboardEnabled.value = await KeyboardService.isKeyboardEnabled();
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  void openInputMethodSettings() {
+    KeyboardService.openInputMethodSettings();
   }
 
   Future<void> loadSettings() async {

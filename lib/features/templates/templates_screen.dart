@@ -21,11 +21,7 @@ class TemplatesScreen extends GetView<TemplatesController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              InkWell(
-                onTap: () => Get.back(),
-                child: Icon(Icons.arrow_back, color: Color(0xff344645)),
-              ),
-              SizedBox(height: 17.h),
+              SizedBox(height: 16.h),
               CustomText(
                 text: 'Templates',
                 fontWeight: FontWeight.w700,
@@ -58,39 +54,43 @@ class TemplatesScreen extends GetView<TemplatesController> {
               ),
               SizedBox(height: 27.h),
               Expanded(
-                child: Obx(
-                      () => controller.isLoading.value
-                      ? Center(child: CircularProgressIndicator())
-                      : controller.templates.isEmpty
-                      ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.note_alt_outlined,
-                          size: 64,
-                          color: Colors.grey,
-                        ),
-                        SizedBox(height: 16),
-                        Text(
-                          'No templates yet',
-                          style: TextStyle(
-                            fontSize: 18,
+
+
+                child:     Obx((){
+                  if(controller.isLoading.value) {
+                    Center(child: CircularProgressIndicator());
+                  }
+                  if(controller.templates == null) {
+                    Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.note_alt_outlined,
+                            size: 64,
                             color: Colors.grey,
                           ),
-                        ),
-                        SizedBox(height: 8),
-                        Text(
-                          'Create your first template to get started',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey,
+                          SizedBox(height: 16),
+                          Text(
+                            'No templates yet',
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: Colors.grey,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  )
-                      : ListView.builder(
+                          SizedBox(height: 8),
+                          Text(
+                            'Create your first template to get started',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                  return ListView.builder(
                     itemCount: controller.templates.length,
                     itemBuilder: (context, index) {
                       final template = controller.templates[index];
@@ -171,8 +171,8 @@ class TemplatesScreen extends GetView<TemplatesController> {
                         },
                       );
                     },
-                  ),
-                ),
+                  );
+                })
               ),
             ],
           ),
