@@ -37,10 +37,10 @@ class LoginScreen extends GetView<LoginController> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Center(
-                    child: SvgPicture.asset(
-                      LogoPath.logoFinal,
-                      height: 67.h,
-                      width: 84.w,
+                    child: Image.asset(
+                      LogoPath.logoFinalPng,
+                      height: 80.h,
+                      width: 120.w,
                     ),
                   ),
                   Padding(
@@ -118,9 +118,7 @@ class LoginScreen extends GetView<LoginController> {
 
                   /// button
                   CustomButton(
-                    onPressed: () async{
-                      await controller.signIn();
-                    },
+                    onPressed: controller.signIn,
                     title: "Sign in",
                   ),
                   const Spacer(),

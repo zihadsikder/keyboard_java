@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter/foundation.dart' as foundation; // For platform checks
 import '../models/theme_model.dart';
 import '../models/template_model.dart';
 import '../models/setting_model.dart';
@@ -8,6 +9,10 @@ import '../models/setting_model.dart';
 class KeyboardService {
   static const MethodChannel _channel = MethodChannel('com.example.custom_keyboard/keyboard');
   static const EventChannel _eventChannel = EventChannel('com.example.custom_keyboard/keyboard_events');
+
+  // Helper to determine the platform
+  static bool get isIOS => foundation.defaultTargetPlatform == TargetPlatform.iOS;
+  static bool get isAndroid => foundation.defaultTargetPlatform == TargetPlatform.android;
 
   /// Method to check if the keyboard is enabled in system settings
   static Future<bool> isKeyboardEnabled() async {
@@ -25,9 +30,13 @@ class KeyboardService {
     await _channel.invokeMethod('openKeyboardSettings');
   }
 
-  /// Open overlay settings
+  /// Open overlay settings (Android-specific, iOS doesn't need this)
   static Future<void> openOverlaySettings() async {
-    await _channel.invokeMethod('openOverlaySettings');
+    if (isAndroid) {
+      await _channel.invokeMethod('openOverlaySettings');
+    } else {
+      print('Overlay settings are not applicable on iOS');
+    }
   }
 
   /// Open input method settings
@@ -44,20 +53,28 @@ class KeyboardService {
     try {
       print('Updating keyboard theme: ${theme.name}');
 
-      // Convert colors to hex strings for passing to native code
-      final result = await _channel.invokeMethod('saveTheme', {
+      // Prepare theme data for both platforms
+      final themeData = {
         'name': theme.name,
         'backgroundColor': _colorToHex(theme.backgroundColor),
         'keyColor': _colorToHex(theme.keyColor),
         'textColor': _colorToHex(theme.textColor),
         'specialKeyColor': _colorToHex(theme.specialKeyColor),
         'specialKeyTextColor': _colorToHex(theme.specialKeyTextColor),
-      });
+      };
+
+      // For iOS, use the simplified method; for Android, use saveTheme
+      if (isIOS) {
+        await _channel.invokeMethod('updateKeyboardTheme', themeData);
+      } else {
+        final result = await _channel.invokeMethod('saveTheme', themeData);
+        if (result != true) return false;
+      }
 
       // Force a refresh of the keyboard to apply changes immediately
       await _channel.invokeMethod('forceKeyboardRefresh');
 
-      return result ?? false;
+      return true;
     } catch (e) {
       print('Error updating keyboard theme: $e');
       return false;
@@ -67,7 +84,7 @@ class KeyboardService {
   /// Update keyboard settings
   static Future<bool> updateKeyboardSettings(KeyboardSettingsModel settings) async {
     try {
-      final result = await _channel.invokeMethod('updateKeyboardSettings', {
+      final settingsData = {
         'autoCorrect': settings.autoCorrect,
         'quickPredictionInsert': settings.quickPredictionInsert,
         'showNumberRow': settings.showNumberRow,
@@ -78,7 +95,15 @@ class KeyboardService {
         'textColor': settings.textColor?.value.toRadixString(16),
         'specialKeyColor': settings.specialKeyColor?.value.toRadixString(16),
         'specialKeyTextColor': settings.specialKeyTextColor?.value.toRadixString(16),
-      });
+      };
+
+      final result = await _channel.invokeMethod('updateKeyboardSettings', settingsData);
+
+      // Send broadcast for Android to notify keyboard service
+      if (isAndroid) {
+        await sendSettingsChangedBroadcast();
+      }
+
       return result ?? false;
     } catch (e) {
       print('Error updating keyboard settings: $e');
@@ -131,18 +156,18 @@ class KeyboardService {
         'id': template.id,
         'name': template.name,
         'description': template.description,
-        'created_at': template.createdAt.toIso8601String(),
+        'created_at': template.createdAt.toString(),
       }).toList();
 
       // Send templates to native code
-      final result = await _channel.invokeMethod('updateKeyboardTemplates', {
+      await _channel.invokeMethod('updateKeyboardTemplates', {
         'templates': templateMaps
       });
 
       // Force a refresh to apply changes immediately
       await _channel.invokeMethod('forceKeyboardRefresh');
 
-      return result ?? false;
+      return true;
     } catch (e) {
       print('Error updating keyboard templates: $e');
       return false;
@@ -155,19 +180,21 @@ class KeyboardService {
       print('Setting active template: $templateId');
 
       // Send active template ID to native code
-      final result = await _channel.invokeMethod('setActiveTemplate', {
+      await _channel.invokeMethod('setActiveTemplate', {
         'templateId': templateId
       });
 
       // Force a refresh to apply changes immediately
       await _channel.invokeMethod('forceKeyboardRefresh');
 
-      // Send a broadcast to notify the keyboard service
-      await _channel.invokeMethod('sendTemplateBroadcast', {
-        'templateId': templateId
-      });
+      // Send a broadcast to notify the keyboard service (Android-specific)
+      if (isAndroid) {
+        await _channel.invokeMethod('sendTemplateBroadcast', {
+          'templateId': templateId
+        });
+      }
 
-      return result ?? false;
+      return true;
     } catch (e) {
       print('Error setting active template: $e');
       return false;
@@ -216,7 +243,8 @@ class KeyboardService {
   static Stream<bool> get keyboardStatusStream {
     return _eventChannel.receiveBroadcastStream().map<bool>((dynamic event) => event as bool);
   }
-  /// Send settings changed broadcast
+
+  /// Send settings changed broadcast (Android-specific)
   static Future<void> sendSettingsChangedBroadcast() async {
     try {
       await _channel.invokeMethod('sendSettingsChangedBroadcast');

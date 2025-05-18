@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:keyboard_java/features/how_to_use/presentation/screen/how_to_use_screen.dart';
+import 'package:keyboard_java/features/nav_bar/presentation/screens/nav_bar.dart';
 
 
 
@@ -40,6 +41,10 @@ class AppPages {
       page: () => const LoginScreen(),
     ),
     GetPage(
+      name: Routes.NAVBER,
+      page: () => const BottomNevScreen(),
+    ),
+    GetPage(
       name: Routes.SIGN_UP,
       page: () => const SignUpScreen(),
     ),
@@ -51,24 +56,13 @@ class AppPages {
       name: Routes.OTP_VERIFICATION,
       page: () =>  OtpVerificationScreen(email: ''),
     ),
-    // GetPage(
-    //   name: Routes.RESET_PASSWORD,
-    //   page: () =>  ResetPasswordScreen(),
-    // ),
+
     GetPage(
       name: Routes.HOME,
       page: () => HomeScreen(),
       binding: HomeBinding(),
     ),
-    // GetPage(
-    //   name: Routes.THEMES,
-    //   page: () => ThemesScreen(),
-    //   binding: ThemesBinding(),
-    // ),
-    // GetPage(
-    //   name: Routes.CREATE_NEW_THEME,
-    //   page: () => CreateThemeScreen(),
-    // ),
+
     GetPage(
       name: Routes.TEMPLATES,
       page: () => TemplatesScreen(),
@@ -87,9 +81,6 @@ class AppPages {
       name: Routes.HOW_TO_USE,
       page: () => HowToUseScreen(),
     ),
-    // GetPage(
-    //   name: Routes.KEYBOARD_BACKGROUND,
-    //   page: () => KeyboardBackgroundScreen(),
-    // ),
+
   ];
 }

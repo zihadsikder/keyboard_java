@@ -1,12 +1,20 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:get/get.dart';
+import 'package:keyboard_java/core/utils/constants/app_sizer.dart';
+import '../../core/common/widgets/app_snackbar.dart';
+import '../../core/services/Auth_service.dart';
+import '../../core/services/network_caller.dart';
+import '../../core/utils/constants/app_colors.dart';
+import '../../core/utils/constants/app_urls.dart';
+import '../../core/utils/logging/logger.dart';
 import '../../models/template_model.dart';
 import '../../services/keyboard_service.dart';
 import '../../services/storage_service.dart';
 
 class TemplatesController extends GetxController {
-  final TextEditingController templateNameController = TextEditingController();
-  final TextEditingController templateTEController = TextEditingController();
   final TextEditingController nameController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
   var templateBody = ''.obs;
@@ -32,12 +40,19 @@ class TemplatesController extends GetxController {
   Future<void> loadTemplates() async {
     isLoading.value = true;
     try {
+      // First, load from storage as a fallback
       templates.value = await StorageService.loadTemplates();
 
-      // Ensure templates are synced with the keyboard service
+      // Fetch from API
+      await getAllTemplate();
+
+      // Save the updated templates to storage
+      await StorageService.saveTemplates(templates);
+
+      // Sync with keyboard service
       await KeyboardService.updateKeyboardTemplates(templates);
     } catch (e) {
-      print('Error loading templates: $e');
+      log('Error loading templates: $e');
       Get.snackbar(
         'Error',
         'Failed to load templates: $e',
@@ -47,6 +62,8 @@ class TemplatesController extends GetxController {
       isLoading.value = false;
     }
   }
+
+
 
   Future<void> loadActiveTemplate() async {
     try {
@@ -97,9 +114,9 @@ class TemplatesController extends GetxController {
       isLoading.value = false;
     }
   }
-
+  /// create template function
   Future<bool> saveTemplate() async {
-    if (nameController.text.isEmpty) {
+    if (nameController.text.trim().isEmpty && descriptionController.text.trim().isEmpty) {
       Get.snackbar(
         'Error',
         'Please enter a template name',
@@ -109,43 +126,76 @@ class TemplatesController extends GetxController {
     }
 
     isLoading.value = true;
+
+    // Show loading dialog
+    Get.dialog(
+      Center(
+        child: SpinKitFadingCircle(
+          color: AppColors.primary,
+          size: 50.sp,
+        ),
+      ),
+      barrierDismissible: false,
+    );
+
     try {
-      final newTemplate = TemplateModel(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        name: nameController.text,
-        description: descriptionController.text,
-        createdAt: DateTime.now(),
+      final Map<String, String> requestBody = {
+        "name": nameController.text.trim(),
+        "description": descriptionController.text.trim(),
+      };
+
+      String? token = AuthService.token;
+
+      log("Sending template create request: $requestBody");
+
+      final response = await NetworkCaller().postRequest(
+        AppUrls.createTemplate,
+        body: requestBody,
+        token: 'Bearer $token',
       );
 
-      // Add to the list
-      templates.add(newTemplate);
+      log('Token: $token');
 
-      // Save to storage
-      await StorageService.saveTemplates(templates);
-
-      // Update the keyboard service
-      final success = await KeyboardService.updateKeyboardTemplates(templates);
-
-      if (success) {
-        // Set as active template
-        await setActiveTemplate(newTemplate.id);
-
-        Get.snackbar(
-          'Template Saved',
-          'Your template has been saved and is ready to use',
-          snackPosition: SnackPosition.BOTTOM,
+      if (response.isSuccess && response.responseData?['id'] != null) {
+        final newTemplate = TemplateModel(
+            id: response.responseData['data']['id'].toString(),
+            name: nameController.text.trim(),
+            description: descriptionController.text.trim(),
+            userId: response.responseData['data']['userId']?.toString(),
+            createdAt: DateTime.parse(response.responseData['data']['createdAt']),
         );
+
+        templates.add(newTemplate);
+        await StorageService.saveTemplates(templates);
+
+        final success = await KeyboardService.updateKeyboardTemplates(templates);
+
+        if (success) {
+          await setActiveTemplate(newTemplate.id.toString());
+          if (Get.isDialogOpen == true) {
+            Get.back();
+          }
+          Get.snackbar(
+            'Template Saved',
+            'Your template has been saved and is ready to use',
+            snackPosition: SnackPosition.BOTTOM,
+          );
+        } else {
+          Get.snackbar(
+            'Warning',
+            'Template was saved but may not apply immediately. Try restarting the keyboard.',
+            snackPosition: SnackPosition.BOTTOM,
+          );
+        }
+        return true;
       } else {
-        Get.snackbar(
-          'Warning',
-          'Template was saved but may not be available immediately. Try restarting the keyboard.',
-          snackPosition: SnackPosition.BOTTOM,
-        );
+        final errorMessage = response.errorMessage;
+        log("Failed: $errorMessage");
+        AppSnackBar.showCustomErrorSnackBar(title: 'Error!', message: errorMessage);
+        return false;
       }
-
-      return true;
     } catch (e) {
-      print('Error saving template: $e');
+      log('Exception occurred: $e');
       Get.snackbar(
         'Error',
         'Failed to save template: $e',
@@ -153,48 +203,214 @@ class TemplatesController extends GetxController {
       );
       return false;
     } finally {
+      if (Get.isDialogOpen == true) {
+        Get.back();
+      }
       isLoading.value = false;
     }
   }
 
+  /// template delete function
   Future<void> deleteTemplate(String id) async {
     isLoading.value = true;
+
+    // Show loading dialog
+    Get.dialog(
+      Center(
+        child: SpinKitFadingCircle(
+          color: AppColors.primary,
+          size: 50.sp,
+        ),
+      ),
+      barrierDismissible: false,
+    );
+
     try {
-      templates.removeWhere((template) => template.id == id);
-      await StorageService.saveTemplates(templates);
+      // Call the API to delete from server
+      final response = await NetworkCaller().deleteRequest(AppUrls.deleteTemplate(id), AuthService.token);
 
-      // If the active template was deleted, clear it
-      if (activeTemplateId.value == id) {
-        activeTemplateId.value = '';
-        await StorageService.saveActiveTemplateId('');
-        await KeyboardService.setActiveTemplate('');
-      }
+      if (response.isSuccess) {
+        // Remove from local list
+        templates.removeWhere((template) => template.id == id);
+        await StorageService.saveTemplates(templates);
 
-      // Update the keyboard service
-      final success = await KeyboardService.updateKeyboardTemplates(templates);
+        // If the active template was deleted, clear it
+        if (activeTemplateId.value == id) {
+          activeTemplateId.value = '';
+          await StorageService.saveActiveTemplateId('');
+          await KeyboardService.setActiveTemplate('');
+        }
 
-      if (success) {
-        Get.snackbar(
-          'Template Deleted',
-          'The template has been removed',
-          snackPosition: SnackPosition.BOTTOM,
-        );
+        // Update keyboard service
+        final success = await KeyboardService.updateKeyboardTemplates(templates);
+
+        if (success) {
+          Get.snackbar(
+            'Template Deleted',
+            'The template has been removed',
+            snackPosition: SnackPosition.BOTTOM,
+          );
+        } else {
+          Get.snackbar(
+            'Warning',
+            'Template was deleted but changes may not apply immediately. Try restarting the keyboard.',
+            snackPosition: SnackPosition.BOTTOM,
+          );
+        }
       } else {
+        AppLoggerHelper.error('Failed to delete Template from server.');
         Get.snackbar(
-          'Warning',
-          'Template was deleted but changes may not apply immediately. Try restarting the keyboard.',
+          'Error',
+          'Failed to delete template from server',
           snackPosition: SnackPosition.BOTTOM,
         );
       }
     } catch (e) {
-      print('Error deleting template: $e');
+      log('Error deleting template: $e');
       Get.snackbar(
         'Error',
         'Failed to delete template: $e',
         snackPosition: SnackPosition.BOTTOM,
       );
     } finally {
+      if (Get.isDialogOpen == true) {
+        Get.back();
+      }
       isLoading.value = false;
     }
   }
+
+  /// Get all templates from API
+  Future<void> getAllTemplate() async {
+    isLoading.value = true;
+    String? token = AuthService.token;
+    try {
+      final response = await NetworkCaller().getRequest(
+        AppUrls.getAllTemplate,
+        token: 'Bearer $token',
+      );
+
+      if (response.isSuccess && response.responseData != null) {
+        // Check if 'data' exists and is a List
+        if (response.responseData['data'] is List) {
+          templates.value = (response.responseData['data'] as List)
+              .map((item) => TemplateModel.fromJson(item))
+              .toList();
+        } else {
+          throw Exception('Unexpected response data format: "data" field is not a List');
+        }
+      } else {
+        throw Exception('Failed to fetch templates: ${response.errorMessage}');
+      }
+    } catch (e) {
+      AppLoggerHelper.error('Error fetching templates: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to fetch templates: $e',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      isLoading.value = false;
+      if (Get.isDialogOpen == true) {
+        Get.back();
+      }
+    }
+  }
+
+
+
+
+
 }
+// /// create Template
+// void createTemplate() async {
+//   isLoading.value = true;
+//
+//   final Map<String, String> requestBody = {
+//     "name":  nameController.text.trim(),
+//     "text":descriptionController.text.trim(),
+//   };
+//
+//   try {
+//     // Show loading dialog
+//     Get.dialog(
+//       Center(
+//         child: SpinKitFadingCircle(
+//           color: AppColors.primary,
+//           size: 50.sp,
+//         ),
+//       ),
+//       barrierDismissible: false,
+//     );
+//
+//     log("Sending comment create request: $requestBody");
+//     String? token =  AuthService.token;
+//
+//     final response = await NetworkCaller().postRequest(
+//         AppUrls.createTemplate, body: requestBody,
+//         token: 'Bearer $token'
+//
+//     );
+//
+//     log('token:$token');
+//
+//     if (Get.isDialogOpen == true) {
+//       Get.back();
+//     }
+//     if (response.isSuccess) {
+//       log("Success: $response");
+//
+//     } else {
+//       String errorMessage = response.errorMessage;
+//       log("Failed: $errorMessage");
+//       AppSnackBar.showCustomErrorSnackBar(title: 'Error!', message: errorMessage);
+//
+//     }
+//   } catch (e) {
+//     log("Exception occurred: $e");
+//   } finally {
+//     isLoading.value = false;
+//     if (Get.isDialogOpen == true) {
+//       Get.back();
+//     }
+//   }
+// }
+
+// /// Delete Profile
+// Future<void> deleteTemplate(id) async {
+//   isLoading.value = true;
+//
+//   // Show loading dialog
+//   Get.dialog(
+//     Center(
+//       child: SpinKitFadingCircle(
+//         color: AppColors.primary,
+//         size: 50.sp,
+//       ),
+//     ),
+//     barrierDismissible: false,
+//   );
+//
+//   try {
+//     final response = await NetworkCaller().deleteRequest(AppUrls.deleteTemplate(id), AuthService.token);
+//
+//     if (response.isSuccess) {
+//       Get.snackbar('Success', 'Delete Successful');
+//       if (Get.isDialogOpen == true) {
+//       }
+//      getAllTemplate();
+//     } else {
+//       AppLoggerHelper.error('Failed to delete Template.');
+//       Get.snackbar('Error', 'Failed to delete Template');
+//     }
+//   } catch (e) {
+//     AppLoggerHelper.error('Error deleting Template: $e');
+//     Get.snackbar('Error', 'Error deleting Template. Please try again later.');
+//   } finally {
+//
+//     if (Get.isDialogOpen == true) {
+//       Get.back();
+//     }
+//     isLoading.value = false;
+//   }
+// }

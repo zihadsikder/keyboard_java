@@ -9,5 +9,8 @@ class AppUrls {
   static const String resetPassword = '$_baseUrl/auth/reset-password';
   static const String getProfile = '$_baseUrl/users/me';
   static const String updateProfile = '$_baseUrl/users/update';
+  static const String createTemplate = '$_baseUrl/templates/create-template';
+  static deleteTemplate(String id) => '$_baseUrl/templates/delete-template/$id';
+  static const String getAllTemplate = '$_baseUrl/templates/my-templates';
 
 }

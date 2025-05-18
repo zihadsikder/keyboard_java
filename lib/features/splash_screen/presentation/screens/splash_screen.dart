@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
 
@@ -14,17 +13,15 @@ class SplashScreen extends StatelessWidget {
   Widget build(BuildContext context) {
 
     final SplashController controller = Get.put(SplashController());
-
-
     controller.navigateToHomeScreen();
 
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
       body: Center(
-        child: SvgPicture.asset(
-          LogoPath.logoFinal,
-          width: 200,
-          height: 200,
+        child: Image.asset(
+          LogoPath.logoFinalPng,
+          width: 300,
+          height: 300,
         ),
       ),
     );

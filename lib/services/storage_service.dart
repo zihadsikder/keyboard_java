@@ -41,26 +41,25 @@ class StorageService {
   // Save templates to local storage
   static Future<void> saveTemplates(List<TemplateModel> templates) async {
     final prefs = await SharedPreferences.getInstance();
-    final List<Map<String, dynamic>> templatesJson = templates.map((template) => template.toJson()).toList();
-    
+    final templatesJson = templates.map((template) => template.toJson()).toList();
     await prefs.setString(TEMPLATES_KEY, jsonEncode(templatesJson));
   }
 
-  // Load templates from local storage
+  // Load templates from local storage without default fallback
   static Future<List<TemplateModel>> loadTemplates() async {
     final prefs = await SharedPreferences.getInstance();
-    final String? templatesString = prefs.getString(TEMPLATES_KEY);
-    
+    final templatesString = prefs.getString(TEMPLATES_KEY);
+
     if (templatesString == null || templatesString.isEmpty) {
-      return _getDefaultTemplates();
+      return []; // Return empty list if no templates are stored
     }
-    
+
     try {
       final List<dynamic> templatesJson = jsonDecode(templatesString);
       return templatesJson.map((json) => TemplateModel.fromJson(json)).toList();
     } catch (e) {
       print('Error loading templates: $e');
-      return _getDefaultTemplates();
+      return []; // Return empty list on error
     }
   }
 
@@ -76,7 +75,7 @@ class StorageService {
     return prefs.getString(ACTIVE_THEME_ID_KEY) ?? _getDefaultThemes().first.id;
   }
 
-  // Save active template ID
+// Save active template ID
   static Future<void> saveActiveTemplateId(String templateId) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(ACTIVE_TEMPLATE_KEY, templateId);
@@ -109,56 +108,6 @@ class StorageService {
       print('Error loading keyboard settings: $e');
       return KeyboardSettingsModel(); // Return default settings on error
     }
-  }
-
-
-
-  // Default templates
-  static List<TemplateModel> _getDefaultTemplates() {
-    return [
-      TemplateModel(
-        id: '1',
-        name: 'I will be late, see you at the...',
-        description: 'Default template for assistance',
-        createdAt: DateTime.now().subtract(Duration(days: 2)),
-      ),
-      TemplateModel(
-        id: '2',
-        name: "I'm sorry, you are right...",
-        description: 'Template for problem-solving',
-        createdAt: DateTime.now().subtract(Duration(days: 1)),
-      ),
-      TemplateModel(
-        id: '3',
-        name: 'Love you too, take care...',
-        description: 'Template for explanations',
-        createdAt: DateTime.now(),
-      ),
-      TemplateModel(
-        id: '4',
-        name: 'Thanks alot...',
-        description: 'Template for explanations',
-        createdAt: DateTime.now(),
-      ),
-      TemplateModel(
-        id: '5',
-        name: "That's what I was trying to say...",
-        description: 'Template for explanations',
-        createdAt: DateTime.now(),
-      ),
-      TemplateModel(
-        id: '6',
-        name: 'You were right all along...',
-        description: 'Template for explanations',
-        createdAt: DateTime.now(),
-      ),
-      TemplateModel(
-        id: '7',
-        name: 'That was a genuine LOL moment...',
-        description: 'Template for explanations',
-        createdAt: DateTime.now(),
-      ),
-    ];
   }
 
   // Get default themes

@@ -23,6 +23,10 @@ class LoginController extends GetxController{
     isPasswordVisible.value = !isPasswordVisible.value;
   }
 
+  // void signIn() {
+  //   Get.offAll(()=> BottomNevScreen());
+  // }
+
   Future<void> signIn() async{
     try{
       Get.dialog(
