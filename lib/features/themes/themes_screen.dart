@@ -163,35 +163,37 @@ class ThemesScreen extends GetView<ThemesController> {
                     fontWeight: FontWeight.w600,
                     fontSize: 18.sp,
                   ),
-                  InkWell(
-                    onTap: () {
-                      Get.to(() => ColorThemeCreate());
-                    },
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.secondary,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.add, color: Colors.white, size: 16),
-                          SizedBox(width: 4),
-                          Text(
-                            'New',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+
+                  /// create new theme screen
+                  // InkWell(
+                  //   onTap: () {
+                  //     Get.to(() => ColorThemeCreate());
+                  //   },
+                  //   child: Container(
+                  //     padding: EdgeInsets.symmetric(
+                  //       horizontal: 12,
+                  //       vertical: 6,
+                  //     ),
+                  //     decoration: BoxDecoration(
+                  //       color: AppColors.secondary,
+                  //       borderRadius: BorderRadius.circular(20),
+                  //     ),
+                  //     child: Row(
+                  //       children: [
+                  //         Icon(Icons.add, color: Colors.white, size: 16),
+                  //         SizedBox(width: 4),
+                  //         Text(
+                  //           'New',
+                  //           style: TextStyle(
+                  //             color: Colors.white,
+                  //             fontSize: 12,
+                  //             fontWeight: FontWeight.w500,
+                  //           ),
+                  //         ),
+                  //       ],
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
               SizedBox(height: 16.h),

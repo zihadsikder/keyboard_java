@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:hive/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flutter/material.dart';
@@ -9,20 +10,30 @@ import '../models/theme_model.dart';
 
 class StorageService {
   static const String THEMES_KEY = 'keyboard_themes';
+  // static const String TEMPLATES_BOX = 'templates_box';
   static const String TEMPLATES_KEY = 'keyboard_templates';
   static const String ACTIVE_THEME_KEY = 'active_theme';
   static const String ACTIVE_TEMPLATE_KEY = 'active_template';
   static const String KEYBOARD_SETTINGS_KEY = 'keyboard_settings';
   static const String ACTIVE_THEME_ID_KEY = 'active_theme_id';
 
-  // Save themes to SharedPreferences
+
+  // static Future<void> initialize() async {
+  //   await Hive..ini;
+  //   Hive.registerAdapter(TemplateModelAdapter()); // Register the adapter// Register SettingsModel adapter (if not already done)
+  //   await Hive.openBox<TemplateModel>(TEMPLATES_BOX);
+  //   await Hive.openBox<String>(ACTIVE_TEMPLATE_KEY);
+  //   await Hive.openBox<KeyboardThemeModel>(THEMES_KEY);
+  //   await Hive.openBox<KeyboardSettingsModel>(KEYBOARD_SETTINGS_KEY);
+  // }
+  /// Save themes to SharedPreferences
   static Future<void> saveThemes(List<KeyboardThemeModel> themes) async {
     final prefs = await SharedPreferences.getInstance();
     final themeJsonList = themes.map((theme) => jsonEncode(theme.toJson())).toList();
     await prefs.setStringList(THEMES_KEY, themeJsonList);
   }
 
-  // Load themes from SharedPreferences
+  /// Load themes from SharedPreferences
   static Future<List<KeyboardThemeModel>> loadThemes() async {
     final prefs = await SharedPreferences.getInstance();
     final themeJsonList = prefs.getStringList(THEMES_KEY);
@@ -38,11 +49,14 @@ class StorageService {
   }
 
 
-  // Save templates to local storage
+  /// Save templates to local storage
   static Future<void> saveTemplates(List<TemplateModel> templates) async {
     final prefs = await SharedPreferences.getInstance();
     final templatesJson = templates.map((template) => template.toJson()).toList();
     await prefs.setString(TEMPLATES_KEY, jsonEncode(templatesJson));
+    // final box = Hive.box<TemplateModel>(TEMPLATES_BOX);
+    // await box.clear(); // Clear existing templates
+    // await box.addAll(templates);
   }
 
   // Load templates from local storage without default fallback
@@ -61,12 +75,14 @@ class StorageService {
       print('Error loading templates: $e');
       return []; // Return empty list on error
     }
+
   }
 
   // Save active theme ID
   static Future<void> saveActiveThemeId(String id) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(ACTIVE_THEME_ID_KEY, id);
+
   }
 
   // Get active theme ID

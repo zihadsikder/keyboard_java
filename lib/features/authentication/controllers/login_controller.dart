@@ -28,6 +28,14 @@ class LoginController extends GetxController{
   // }
 
   Future<void> signIn() async{
+    // Input validation
+    String email = emailTEController.text.trim();
+    String password = passwordEController.text.trim();
+
+    if (email.isEmpty || password.isEmpty) {
+      AppSnackBar.showError('Email and password cannot be empty.');
+      return;
+    }
     try{
       Get.dialog(
           Center(
@@ -40,8 +48,8 @@ class LoginController extends GetxController{
       );
 
       final Map<String, String> requestBody = {
-        "email" : emailTEController.text.trim(),
-        "password" : passwordEController.text.trim()
+        "email": email,
+        "password": password,
       };
 
       final response = await NetworkCaller().postRequest(AppUrls.login, body: requestBody);
