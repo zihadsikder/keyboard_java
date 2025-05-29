@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0">
+    <objects>
+        <view id="rootView" userLabel="Root View">
+            <rect key="frame" x="0" y="0" width="320" height="216"/>
+            <subviews>
+                <stackView axis="vertical" distribution="fillEqually" spacing="4">
+                    <subviews>
+                        <!-- Row 1: ~–* -->
+                        <stackView axis="horizontal" distribution="fill" spacing="2">
+                            <subviews>
+                                <button tag="3001" title="~" backgroundColor="#FFFFFF" textColor="#000000"/>
+                                <button tag="3002" title="`" backgroundColor="#FFFFFF" textColor="#000000"/>
+                                <!-- ... -->
+                                <button tag="3010" title="*" backgroundColor="#FFFFFF" textColor="#000000"/>
+                            </subviews>
+                        </stackView>
+                        <!-- Row 2: (–] -->
+                        <stackView axis="horizontal" distribution="fill" spacing="2">
+                            <subviews>
+                                <button tag="3011" title="(" backgroundColor="#FFFFFF" textColor="#000000"/>
+                                <!-- ... -->
+                                <button tag="3020" title="]" backgroundColor="#FFFFFF" textColor="#000000"/>
+                            </subviews>
+                        </stackView>
+                        <!-- Row 3: 123–Backspace -->
+                        <stackView axis="horizontal" distribution="fill" spacing="2">
+                            <subviews>
+                                <button tag="3021" title="123" backgroundColor="#DDDDDD" textColor="#000000"/>
+                                <!-- ... -->
+                                <button tag="3028" title="⌫" backgroundColor="#DDDDDD" textColor="#000000"/>
+                            </subviews>
+                        </stackView>
+                        <!-- Row 4: ABC–Enter -->
+                        <stackView axis="horizontal" distribution="fill" spacing="2">
+                            <subviews>
+                                <button tag="3029" title="ABC" backgroundColor="#DDDDDD" textColor="#000000"/>
+                                <button tag="3030" title="<" backgroundColor="#FFFFFF" textColor="#000000"/>
+                                <button tag="3031" title="Space" backgroundColor="#FFFFFF" textColor="#000000"/>
+                                <button tag="3032" title=">" backgroundColor="#FFFFFF" textColor="#000000"/>
+                                <button tag="3033" title="↵" backgroundColor="#DDDDDD" textColor="#000000"/>
+                            </subviews>
+                        </stackView>
+                    </subviews>
+                </stackView>
+            </subviews>
+        </view>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="owner" userLabel="File's Owner" customClass="KeyboardViewController"/>
+    </objects>
+</document>

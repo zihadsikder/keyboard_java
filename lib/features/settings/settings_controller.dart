@@ -16,15 +16,30 @@ class SettingsController extends GetxController {
     checkKeyboardStatus();
   }
 
+  // Future<void> checkKeyboardStatus() async {
+  //   isLoading.value = true;
+  //   try {
+  //     isKeyboardEnabled.value = await KeyboardService.isKeyboardEnabled();
+  //   } finally {
+  //     isLoading.value = false;
+  //   }
+  // }
   Future<void> checkKeyboardStatus() async {
     isLoading.value = true;
     try {
       isKeyboardEnabled.value = await KeyboardService.isKeyboardEnabled();
+      if (!isKeyboardEnabled.value && KeyboardService.isIOS) {
+        Get.snackbar(
+          'Enable Keyboard',
+          'Please enable the keyboard in Settings > General > Keyboard > Keyboards > Add New Keyboard.',
+          snackPosition: SnackPosition.BOTTOM,
+          duration: Duration(seconds: 5),
+        );
+      }
     } finally {
       isLoading.value = false;
     }
   }
-
   void openInputMethodSettings() {
     KeyboardService.openInputMethodSettings();
   }

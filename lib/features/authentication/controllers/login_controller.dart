@@ -23,11 +23,11 @@ class LoginController extends GetxController{
     isPasswordVisible.value = !isPasswordVisible.value;
   }
 
-  // void signIn() {
-  //   Get.offAll(()=> BottomNevScreen());
-  // }
+  void signIn() {
+    Get.offAll(()=> BottomNevScreen());
+  }
 
-  Future<void> signIn() async{
+  Future<void> signIns() async{
     // Input validation
     String email = emailTEController.text.trim();
     String password = passwordEController.text.trim();

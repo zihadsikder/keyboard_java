@@ -29,14 +29,14 @@ class HowToUseScreen extends StatelessWidget {
             // Step 1
             _buildStepCard(
               stepNumber: '1',
-              title: 'In order to use the text templates, tap on the "templates" icon you will see on top right',
-               image: ImagePath.use1,
+              title: 'In order to use the text templates, tap on the "TPL" Button you will see on bottom left',
+               image: ImagePath.frame1,
             ),
             // Step 2
             _buildStepCard(
               stepNumber: '2',
               title: 'Enter the title and body of the text template. You can use all major text-editing tools.',
-              content: 'Thank you for purchase, come again', image: ImagePath.use2,
+              content: 'Thank you for purchase, come again', image: ImagePath.frame2,
             ),
             // Step 3
             _buildStepCard(
