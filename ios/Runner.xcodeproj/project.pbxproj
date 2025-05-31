@@ -11,8 +11,6 @@
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3452C8B92DEAC0A600FD2667 /* TemplateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3452C8B82DEAC0A600FD2667 /* TemplateModel.swift */; };
 		3452C8BA2DEAC0A600FD2667 /* TemplateModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3452C8B82DEAC0A600FD2667 /* TemplateModel.swift */; };
-		3452C8BC2DEAC32000FD2667 /* CustomKeyboardExtension.appex in Resources */ = {isa = PBXBuildFile; fileRef = 3452C8BB2DEAC32000FD2667 /* CustomKeyboardExtension.appex */; };
-		34CD82E72DD59301009C439C /* CustomKeyboardExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 34CD82E02DD59301009C439C /* CustomKeyboardExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		34D943372DEAB59400EC817D /* KeyboardPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34CBA5372DE8786800D0E5BD /* KeyboardPreferences.swift */; };
 		34D943382DEAB59400EC817D /* KeyboardPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34CBA5372DE8786800D0E5BD /* KeyboardPreferences.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
@@ -32,7 +30,7 @@
 			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
 			remoteInfo = Runner;
 		};
-		34CD82E52DD59301009C439C /* PBXContainerItemProxy */ = {
+		3452C8C12DEAF14100FD2667 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
 			proxyType = 1;
@@ -42,17 +40,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		34CD82E82DD59301009C439C /* Embed Foundation Extensions */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
-			files = (
-				34CD82E72DD59301009C439C /* CustomKeyboardExtension.appex in Embed Foundation Extensions */,
-			);
-			name = "Embed Foundation Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		9705A1C41CF9048500538489 /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -257,14 +244,13 @@
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
-				34CD82E82DD59301009C439C /* Embed Foundation Extensions */,
 				2A95EB67CFC6AD4AFF436A95 /* [CP] Embed Pods Frameworks */,
 				4E19D73DB7EA1E3B6B28CA93 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				34CD82E62DD59301009C439C /* PBXTargetDependency */,
+				3452C8C22DEAF14100FD2667 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			productName = Runner;
@@ -334,7 +320,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				3452C8BC2DEAC32000FD2667 /* CustomKeyboardExtension.appex in Resources */,
 				97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */,
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
@@ -398,7 +383,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" embed_and_thin";
+			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" embed_and_thin\n";
 		};
 		4E19D73DB7EA1E3B6B28CA93 /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -493,10 +478,10 @@
 			target = 97C146ED1CF9000F007C117D /* Runner */;
 			targetProxy = 331C8085294A63A400263BE5 /* PBXContainerItemProxy */;
 		};
-		34CD82E62DD59301009C439C /* PBXTargetDependency */ = {
+		3452C8C22DEAF14100FD2667 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 34CD82DF2DD59301009C439C /* CustomKeyboardExtension */;
-			targetProxy = 34CD82E52DD59301009C439C /* PBXContainerItemProxy */;
+			targetProxy = 3452C8C12DEAF14100FD2667 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 

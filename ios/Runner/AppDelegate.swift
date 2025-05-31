@@ -1,4 +1,3 @@
-// AppDelegate.swift
 import Flutter
 import UIKit
 
@@ -8,11 +7,26 @@ import UIKit
     private let eventChannel = "com.example.custom_keyboard/keyboard_events"
     private var eventSink: FlutterEventSink?
     private let preferences = KeyboardPreferences()
+    let flutterEngine = FlutterEngine(name: "my_flutter_engine") // Add FlutterEngine property
 
     override func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        let controller = window?.rootViewController as! FlutterViewController
-        let methodChannel = FlutterMethodChannel(name: channel, binaryMessenger: controller.binaryMessenger)
+        // Run the Flutter engine
+        flutterEngine.run()
+        GeneratedPluginRegistrant.register(with: flutterEngine)
 
+        // Initialize the window and set the rootViewController
+        let flutterViewController = FlutterViewController(engine: flutterEngine, nibName: nil, bundle: nil)
+        window = UIWindow(frame: UIScreen.main.bounds)
+        window?.rootViewController = flutterViewController
+        window?.makeKeyAndVisible()
+
+        // Now safely cast the rootViewController
+        guard let controller = window?.rootViewController as? FlutterViewController else {
+            fatalError("rootViewController is not a FlutterViewController")
+        }
+
+        // Set up the method channel
+        let methodChannel = FlutterMethodChannel(name: channel, binaryMessenger: controller.binaryMessenger)
         methodChannel.setMethodCallHandler { [weak self] call, result in
             guard let self = self else { return }
             switch call.method {
@@ -73,11 +87,11 @@ import UIKit
         UIApplication.shared.open(url)
     }
 
-private func isKeyboardEnabled() -> Bool {
-    let keyboardBundleID = "com.example.custom_keyboard.KeyboardExtension"
-    let enabledKeyboards = UserDefaults.standard.array(forKey: "AppleKeyboards") as? [String] ?? []
-    return enabledKeyboards.contains { $0.contains(keyboardBundleID) }
-}
+    private func isKeyboardEnabled() -> Bool {
+        let keyboardBundleID = "com.example.custom_keyboard.KeyboardExtension"
+        let enabledKeyboards = UserDefaults.standard.array(forKey: "AppleKeyboards") as? [String] ?? []
+        return enabledKeyboards.contains { $0.contains(keyboardBundleID) }
+    }
 
     private func saveTheme(call: FlutterMethodCall, result: FlutterResult) {
         guard let args = call.arguments as? [String: Any],
@@ -124,14 +138,14 @@ private func isKeyboardEnabled() -> Bool {
             return
         }
 
-let templates = templatesData.map { dict in
-    TemplateModel(
-        id: dict["id"] as! String,
-        name: dict["name"] as! String,
-        description: dict["description"] as! String,
-        createdAt: dict["created_at"] as! String
-    )
-}
+        let templates = templatesData.map { dict in
+            TemplateModel(
+                id: dict["id"] as! String,
+                name: dict["name"] as! String,
+                description: dict["description"] as! String,
+                createdAt: dict["created_at"] as! String
+            )
+        }
         if let data = try? JSONEncoder().encode(templates) {
             UserDefaults(suiteName: "group.com.example.custom_keyboard")?.set(data, forKey: "templates")
             NotificationCenter.default.post(name: .templatesChanged, object: nil)
@@ -169,10 +183,8 @@ let templates = templatesData.map { dict in
             return
         }
 
-        // Save settings
         UserDefaults(suiteName: "group.com.example.custom_keyboard")?.set(data, forKey: "keyboardSettings")
 
-        // Update theme colors if provided
         if let backgroundColorHex = settings["backgroundColor"] as? String,
            let keyColorHex = settings["keyColor"] as? String,
            let textColorHex = settings["textColor"] as? String,
