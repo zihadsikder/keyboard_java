@@ -49,11 +49,43 @@ class KeyboardService {
   }
 
   /// Update keyboard theme
+  // static Future<bool> updateKeyboardTheme(KeyboardThemeModel theme) async {
+  //   try {
+  //     print('Updating keyboard theme: ${theme.name}');
+  //
+  //     // Prepare theme data for both platforms
+  //     final themeData = {
+  //       'name': theme.name,
+  //       'backgroundColor': _colorToHex(theme.backgroundColor),
+  //       'keyColor': _colorToHex(theme.keyColor),
+  //       'textColor': _colorToHex(theme.textColor),
+  //       'specialKeyColor': _colorToHex(theme.specialKeyColor),
+  //       'specialKeyTextColor': _colorToHex(theme.specialKeyTextColor),
+  //     };
+  //
+  //     // For iOS, use the simplified method; for Android, use saveTheme
+  //     if (isIOS) {
+  //       await _channel.invokeMethod('updateKeyboardTheme', themeData);
+  //     } else {
+  //       final result = await _channel.invokeMethod('saveTheme', themeData);
+  //       if (result != true) return false;
+  //     }
+  //
+  //     // Force a refresh of the keyboard to apply changes immediately
+  //     await _channel.invokeMethod('forceKeyboardRefresh');
+  //
+  //     return true;
+  //   } catch (e) {
+  //     print('Error updating keyboard theme: $e');
+  //     return false;
+  //   }
+  // }
+  /// Update keyboard theme
   static Future<bool> updateKeyboardTheme(KeyboardThemeModel theme) async {
     try {
       print('Updating keyboard theme: ${theme.name}');
 
-      // Prepare theme data for both platforms
+      // Prepare theme data
       final themeData = {
         'name': theme.name,
         'backgroundColor': _colorToHex(theme.backgroundColor),
@@ -63,13 +95,9 @@ class KeyboardService {
         'specialKeyTextColor': _colorToHex(theme.specialKeyTextColor),
       };
 
-      // For iOS, use the simplified method; for Android, use saveTheme
-      if (isIOS) {
-        await _channel.invokeMethod('updateKeyboardTheme', themeData);
-      } else {
-        final result = await _channel.invokeMethod('saveTheme', themeData);
-        if (result != true) return false;
-      }
+      // Use saveTheme for both platforms
+      final result = await _channel.invokeMethod('saveTheme', themeData);
+      if (result != true) return false;
 
       // Force a refresh of the keyboard to apply changes immediately
       await _channel.invokeMethod('forceKeyboardRefresh');
@@ -80,7 +108,6 @@ class KeyboardService {
       return false;
     }
   }
-
   /// Update keyboard settings
   static Future<bool> updateKeyboardSettings(KeyboardSettingsModel settings) async {
     try {

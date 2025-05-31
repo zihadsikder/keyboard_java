@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0">
+    <objects>
+        <view id="rootView" userLabel="Root View">
+            <rect key="frame" x="0" y="0" width="320" height="216"/>
+            <subviews>
+                <stackView distribution="fillEqually" spacing="4" axis="vertical">
+                    <subviews>
+                        <!-- Row 1: Q to P -->
+                        <stackView distribution="fillEqually" spacing="2" axis="horizontal">
+                            <subviews>
+                                <button tag="1001" title="Q" id="qButton"/>
+                                <button tag="1002" title="W" id="wButton"/>
+                                <!-- ... other buttons ... -->
+                                <button tag="1010" title="P" id="pButton"/>
+                            </subviews>
+                        </stackView>
+                        <!-- Row 2: A to L -->
+                        <stackView distribution="fillEqually" spacing="2" axis="horizontal">
+                            <subviews>
+                                <button tag="1021" title="A" id="aButton"/>
+                                <!-- ... -->
+                                <button tag="1029" title="L" id="lButton"/>
+                            </subviews>
+                        </stackView>
+                        <!-- Row 3: Shift to Backspace -->
+                        <stackView distribution="fillEqually" spacing="2" axis="horizontal">
+                            <subviews>
+                                <button tag="1011" title="shift" id="shiftButton"/>
+                                <!-- ... -->
+                                <button tag="1012" title="backspace" id="backspaceButton"/>
+                            </subviews>
+                        </stackView>
+                        <!-- Row 4: Numbers to Template -->
+                        <stackView distribution="fillEqually" spacing="2" axis="horizontal">
+                            <subviews>
+                                <button tag="1013" title="numbers" id="numbersButton"/>
+                                <button tag="1014" title="space" id="spaceButton"/>
+                                <button tag="1015" title="enter" id="enterButton"/>
+                                <button tag="1016" title="tpl" id="tplButton"/>
+                            </subviews>
+                        </stackView>
+                    </subviews>
+                </stackView>
+            </subviews>
+        </view>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="owner" userLabel="File's Owner" customClass="KeyboardViewController"/>
+    </objects>
+</document>

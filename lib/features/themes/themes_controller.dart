@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:io';
 
 import '../../models/theme_model.dart';
@@ -19,6 +21,7 @@ class ThemesController extends GetxController {
   var textColor = Colors.black.obs;
   var specialKeyColor = Color(0xFFDDDDDD).obs;
   var specialKeyTextColor = Colors.black.obs;
+  var isKeyboardEnabled = false.obs;
   RxString imagePath = ''.obs;
   RxBool useBackgroundImage = false.obs;
 
@@ -30,8 +33,11 @@ class ThemesController extends GetxController {
     loadThemes();
     loadActiveTheme();
     checkBackgroundImageStatus();
+    checkKeyboardStatus();
   }
-
+  Future<void> checkKeyboardStatus() async {
+    isKeyboardEnabled.value = await KeyboardService.isKeyboardEnabled();
+  }
   Future<void> loadThemes() async {
     isLoading.value = true;
     try {
@@ -57,18 +63,67 @@ class ThemesController extends GetxController {
     useBackgroundImage.value = await KeyboardService.hasBackgroundImage();
   }
 
+  // Future<void> pickImage() async {
+  //   try {
+  //     final XFile? image = await _picker.pickImage(
+  //       source: ImageSource.gallery,
+  //       imageQuality: 80, // Reduce image quality to save memory
+  //       // maxWidth: 1000, // Limit width to reduce file size
+  //       // maxHeight: 800, // Limit height to reduce file size
+  //     );
+  //
+  //     if (image != null) {
+  //       profileImage.value = image;
+  //       imagePath.value = image.path;
+  //     }
+  //   } catch (e) {
+  //     print('Error picking image: $e');
+  //     Get.snackbar(
+  //       'Error',
+  //       'Failed to pick image: $e',
+  //       snackPosition: SnackPosition.BOTTOM,
+  //     );
+  //   }
+  // }
+  //
+  // Future<void> pickImageFromCamera() async {
+  //   try {
+  //     final XFile? image = await _picker.pickImage(
+  //       source: ImageSource.camera,
+  //       imageQuality: 80,
+  //       maxWidth: 1000,
+  //       maxHeight: 800,
+  //     );
+  //
+  //     if (image != null) {
+  //       profileImage.value = image;
+  //       imagePath.value = image.path;
+  //     }
+  //   } catch (e) {
+  //     print('Error taking photo: $e');
+  //     Get.snackbar(
+  //       'Error',
+  //       'Failed to take photo: $e',
+  //       snackPosition: SnackPosition.BOTTOM,
+  //     );
+  //   }
+  // }
   Future<void> pickImage() async {
     try {
       final XFile? image = await _picker.pickImage(
         source: ImageSource.gallery,
-        imageQuality: 80, // Reduce image quality to save memory
-        // maxWidth: 1000, // Limit width to reduce file size
-        // maxHeight: 800, // Limit height to reduce file size
+        imageQuality: 80,
       );
 
       if (image != null) {
-        profileImage.value = image;
-        imagePath.value = image.path;
+        // Copy image to documents directory
+        final directory = await getApplicationDocumentsDirectory();
+        final fileName = 'keyboard_background_${DateTime.now().millisecondsSinceEpoch}.jpg';
+        final newPath = '${directory.path}/$fileName';
+        await File(image.path).copy(newPath);
+
+        profileImage.value = XFile(newPath);
+        imagePath.value = newPath;
       }
     } catch (e) {
       print('Error picking image: $e');
@@ -90,8 +145,14 @@ class ThemesController extends GetxController {
       );
 
       if (image != null) {
-        profileImage.value = image;
-        imagePath.value = image.path;
+        // Copy image to documents directory
+        final directory = await getApplicationDocumentsDirectory();
+        final fileName = 'keyboard_background_${DateTime.now().millisecondsSinceEpoch}.jpg';
+        final newPath = '${directory.path}/$fileName';
+        await File(image.path).copy(newPath);
+
+        profileImage.value = XFile(newPath);
+        imagePath.value = newPath;
       }
     } catch (e) {
       print('Error taking photo: $e');
@@ -102,7 +163,54 @@ class ThemesController extends GetxController {
       );
     }
   }
-
+  // Future<void> applyBackgroundImage() async {
+  //   if (profileImage.value == null) return;
+  //
+  //   isLoading.value = true;
+  //
+  //   try {
+  //     await KeyboardService.setKeyboardBackgroundImage(profileImage.value!);
+  //     useBackgroundImage.value = true;
+  //     Get.snackbar(
+  //       'Success',
+  //       'Background image applied to keyboard',
+  //       snackPosition: SnackPosition.BOTTOM,
+  //     );
+  //   } catch (e) {
+  //     print('Error applying background image: $e');
+  //     Get.snackbar(
+  //       'Error',
+  //       'Failed to apply background image: $e',
+  //       snackPosition: SnackPosition.BOTTOM,
+  //     );
+  //   } finally {
+  //     isLoading.value = false;
+  //   }
+  // }
+  // Future<void> clearBackgroundImage() async {
+  //   isLoading.value = true;
+  //
+  //   try {
+  //     await KeyboardService.clearKeyboardBackgroundImage();
+  //     useBackgroundImage.value = false;
+  //     imagePath.value = '';
+  //     profileImage.value = null;
+  //     Get.snackbar(
+  //       'Success',
+  //       'Background image removed',
+  //       snackPosition: SnackPosition.BOTTOM,
+  //     );
+  //   } catch (e) {
+  //     print('Error clearing background image: $e');
+  //     Get.snackbar(
+  //       'Error',
+  //       'Failed to clear background image: $e',
+  //       snackPosition: SnackPosition.BOTTOM,
+  //     );
+  //   } finally {
+  //     isLoading.value = false;
+  //   }
+  // }
   Future<void> applyBackgroundImage() async {
     if (profileImage.value == null) return;
 
@@ -111,6 +219,11 @@ class ThemesController extends GetxController {
     try {
       await KeyboardService.setKeyboardBackgroundImage(profileImage.value!);
       useBackgroundImage.value = true;
+
+      // Save image path
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('keyboard_background_image', imagePath.value);
+
       Get.snackbar(
         'Success',
         'Background image applied to keyboard',
@@ -136,6 +249,11 @@ class ThemesController extends GetxController {
       useBackgroundImage.value = false;
       imagePath.value = '';
       profileImage.value = null;
+
+      // Clear image path
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('keyboard_background_image');
+
       Get.snackbar(
         'Success',
         'Background image removed',
@@ -152,6 +270,7 @@ class ThemesController extends GetxController {
       isLoading.value = false;
     }
   }
+
 
   Future<void> setActiveTheme(String id) async {
     isLoading.value = true;

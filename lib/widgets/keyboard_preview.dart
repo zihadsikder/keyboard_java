@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../features/themes/themes_controller.dart';
 import '../models/theme_model.dart';
+import '../services/keyboard_service.dart';
 
 class KeyboardPreview extends GetView<ThemesController> {
   final KeyboardThemeModel theme;
@@ -13,7 +14,21 @@ class KeyboardPreview extends GetView<ThemesController> {
   Widget build(BuildContext context) {
     return Obx(() {
       final isActive = theme.id == controller.activeThemeId.value;
-
+// Check if keyboard is enabled on iOS
+      if (isActive && GetPlatform.isIOS && !controller.isKeyboardEnabled.value) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Get.snackbar(
+            'Enable Keyboard',
+            'Please enable the keyboard in Settings > General > Keyboard > Keyboards > Add New Keyboard.',
+            snackPosition: SnackPosition.BOTTOM,
+            duration: Duration(seconds: 5),
+            mainButton: TextButton(
+              onPressed: () => KeyboardService.openKeyboardSettings(),
+              child: Text('Open Settings'),
+            ),
+          );
+        });
+      }
       return AnimatedContainer(
         duration: Duration(milliseconds: 200),
         height: 200,
