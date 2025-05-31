@@ -131,29 +131,29 @@ import UIKit
         NotificationCenter.default.post(name: .themeChanged, object: nil)
     }
 
-    private func updateKeyboardTemplates(arguments: Any?, result: FlutterResult) {
-        guard let args = arguments as? [String: Any],
-              let templatesData = args["templates"] as? [[String: Any]] else {
-            result(FlutterError(code: "INVALID_ARGUMENTS", message: "Invalid arguments", details: nil))
-            return
-        }
-
-        let templates = templatesData.map { dict in
-            TemplateModel(
-                id: dict["id"] as! String,
-                name: dict["name"] as! String,
-                description: dict["description"] as! String,
-                createdAt: dict["created_at"] as! String
-            )
-        }
-        if let data = try? JSONEncoder().encode(templates) {
-            UserDefaults(suiteName: "group.com.example.custom_keyboard")?.set(data, forKey: "templates")
-            NotificationCenter.default.post(name: .templatesChanged, object: nil)
-            result(true)
-        } else {
-            result(FlutterError(code: "JSON_ERROR", message: "Error encoding templates", details: nil))
-        }
+private func updateKeyboardTemplates(arguments: Any?, result: FlutterResult) {
+    guard let args = arguments as? [String: Any],
+          let templatesData = args["templates"] as? [[String: Any]] else {
+        result(FlutterError(code: "INVALID_ARGUMENTS", message: "Invalid arguments", details: nil))
+        return
     }
+
+    let templates = templatesData.map { dict in
+        TemplateModel(
+            id: dict["id"] as! String,
+            name: dict["name"] as! String,
+            description: dict["description"] as! String,
+            createdAt: TemplateModel.dateFormatter.date(from: dict["created_at"] as! String) ?? Date()
+        )
+    }
+    if let data = try? JSONEncoder().encode(templates) {
+        UserDefaults(suiteName: "group.com.example.custom_keyboard")?.set(data, forKey: "templates")
+        NotificationCenter.default.post(name: .templatesChanged, object: nil)
+        result(true)
+    } else {
+        result(FlutterError(code: "JSON_ERROR", message: "Error encoding templates", details: nil))
+    }
+}
 
     private func setActiveTemplate(call: FlutterMethodCall, result: FlutterResult) {
         guard let args = call.arguments as? [String: Any],

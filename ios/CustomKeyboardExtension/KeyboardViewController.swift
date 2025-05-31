@@ -332,16 +332,24 @@ class KeyboardViewController: UIInputViewController {
         hideTemplatePopup()
     }
 
-    private func loadTemplates() {
-        guard let defaults = UserDefaults(suiteName: "group.com.example.custom_keyboard"),
-              let templatesData = defaults.data(forKey: "templates"),
-              let jsonArray = try? JSONDecoder().decode([TemplateModel].self, from: templatesData) else {
-            NSLog("\(tag): loadTemplates: Error loading templates")
-            return
-        }
-        templates = jsonArray
-        NSLog("\(tag): loadTemplates: Loaded \(templates.count) templates")
+private func loadTemplates() {
+    guard let defaults = UserDefaults(suiteName: "group.com.example.custom_keyboard"),
+          let templatesData = defaults.data(forKey: "templates"),
+          let jsonArray = try? JSONDecoder().decode([TemplateModel].self, from: templatesData) else {
+        NSLog("\(tag): loadTemplates: Error loading templates")
+        return
     }
+    templates = jsonArray
+    // Log a sample date for debugging
+    if let firstTemplate = templates.first {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .medium
+        formatter.timeZone = TimeZone(identifier: "Asia/Dhaka") // Set to +06
+        NSLog("\(tag): loadTemplates: First template created at: \(formatter.string(from: firstTemplate.createdAt))")
+    }
+    NSLog("\(tag): loadTemplates: Loaded \(templates.count) templates")
+}
 
     private func loadActiveTemplateId() {
         guard let defaults = UserDefaults(suiteName: "group.com.example.custom_keyboard") else { return }
