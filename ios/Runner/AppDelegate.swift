@@ -124,14 +124,14 @@ private func isKeyboardEnabled() -> Bool {
             return
         }
 
-        let templates = templatesData.map { dict in
-            TemplateModel(
-                id: dict["id"] as! String,
-                name: dict["name"] as! String,
-                description: dict["description"] as! String,
-                createdAt: dict["created_at"] as! String
-            )
-        }
+let templates = templatesData.map { dict in
+    TemplateModel(
+        id: dict["id"] as! String,
+        name: dict["name"] as! String,
+        description: dict["description"] as! String,
+        createdAt: dict["created_at"] as! String
+    )
+}
         if let data = try? JSONEncoder().encode(templates) {
             UserDefaults(suiteName: "group.com.example.custom_keyboard")?.set(data, forKey: "templates")
             NotificationCenter.default.post(name: .templatesChanged, object: nil)

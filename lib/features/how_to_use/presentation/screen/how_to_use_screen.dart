@@ -30,19 +30,19 @@ class HowToUseScreen extends StatelessWidget {
             _buildStepCard(
               stepNumber: '1',
               title: 'In order to use the text templates, tap on the "TPL" Button you will see on bottom left',
-               image: ImagePath.frame1,
+               image: ImagePath.use11,
             ),
             // Step 2
             _buildStepCard(
               stepNumber: '2',
               title: 'Enter the title and body of the text template. You can use all major text-editing tools.',
-              content: 'Thank you for purchase, come again', image: ImagePath.frame2,
+              content: 'Thank you for purchase, come again', image: ImagePath.use22,
             ),
             // Step 3
             _buildStepCard(
               stepNumber: '3',
               title: 'Use your templates in your conversations by simply tapping on them',
-              content: 'Thank you for your support! \nWe truly appreciate your time and trust in us.', image: ImagePath.use3,
+              content: 'Thank you for your support! \nWe truly appreciate your time and trust in us.', image: ImagePath.use33,
             ),
           ],
         ),
@@ -101,7 +101,8 @@ class HowToUseScreen extends StatelessWidget {
             fontSize: 14.sp,
             color: AppColors.textSecondary,
           ),
-          SvgPicture.asset(image),
+          //SvgPicture.asset(image),
+          Image.asset(image),
 
         ],
       ),
