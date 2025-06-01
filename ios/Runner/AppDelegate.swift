@@ -7,25 +7,21 @@ import UIKit
     private let eventChannel = "com.example.custom_keyboard/keyboard_events"
     private var eventSink: FlutterEventSink?
     private let preferences = KeyboardPreferences()
-    let flutterEngine = FlutterEngine(name: "my_flutter_engine") // Add FlutterEngine property
+    let flutterEngine = FlutterEngine(name: "my_flutter_engine")
 
     override func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Run the Flutter engine
         flutterEngine.run()
         GeneratedPluginRegistrant.register(with: flutterEngine)
 
-        // Initialize the window and set the rootViewController
         let flutterViewController = FlutterViewController(engine: flutterEngine, nibName: nil, bundle: nil)
         window = UIWindow(frame: UIScreen.main.bounds)
         window?.rootViewController = flutterViewController
         window?.makeKeyAndVisible()
 
-        // Now safely cast the rootViewController
         guard let controller = window?.rootViewController as? FlutterViewController else {
             fatalError("rootViewController is not a FlutterViewController")
         }
 
-        // Set up the method channel
         let methodChannel = FlutterMethodChannel(name: channel, binaryMessenger: controller.binaryMessenger)
         methodChannel.setMethodCallHandler { [weak self] call, result in
             guard let self = self else { return }
@@ -34,7 +30,7 @@ import UIKit
                 self.openKeyboardSettings()
                 result(nil)
             case "openOverlaySettings":
-                result(FlutterMethodNotImplemented) // Not applicable on iOS
+                result(FlutterMethodNotImplemented)
             case "sendSettingsChangedBroadcast":
                 NotificationCenter.default.post(name: .settingsChanged, object: nil)
                 result(true)
@@ -131,29 +127,39 @@ import UIKit
         NotificationCenter.default.post(name: .themeChanged, object: nil)
     }
 
-private func updateKeyboardTemplates(arguments: Any?, result: FlutterResult) {
-    guard let args = arguments as? [String: Any],
-          let templatesData = args["templates"] as? [[String: Any]] else {
-        result(FlutterError(code: "INVALID_ARGUMENTS", message: "Invalid arguments", details: nil))
-        return
-    }
+    private func updateKeyboardTemplates(arguments: Any?, result: FlutterResult) {
+        guard let args = arguments as? [String: Any],
+              let templatesData = args["templates"] as? [[String: Any]] else {
+            result(FlutterError(code: "INVALID_ARGUMENTS", message: "Invalid arguments", details: nil))
+            return
+        }
 
-    let templates = templatesData.map { dict in
-        TemplateModel(
-            id: dict["id"] as! String,
-            name: dict["name"] as! String,
-            description: dict["description"] as! String,
-            createdAt: TemplateModel.dateFormatter.date(from: dict["created_at"] as! String) ?? Date()
-        )
+        do {
+            // Log the incoming data for debugging
+            NSLog("Received templates: \(templatesData)")
+
+            // Convert the array of dictionaries to JSON data
+            let jsonData = try JSONSerialization.data(withJSONObject: templatesData)
+
+            // Decode the JSON data into an array of TemplateModel
+            let templates = try JSONDecoder().decode([TemplateModel].self, from: jsonData)
+
+            // Log the decoded templates for debugging
+            NSLog("Decoded \(templates.count) templates")
+
+            // Save the templates to UserDefaults
+            if let encodedData = try? JSONEncoder().encode(templates) {
+                UserDefaults(suiteName: "group.com.example.custom_keyboard")?.set(encodedData, forKey: "templates")
+                NotificationCenter.default.post(name: .templatesChanged, object: nil)
+                result(true)
+            } else {
+                result(FlutterError(code: "JSON_ERROR", message: "Error encoding templates", details: nil))
+            }
+        } catch {
+            NSLog("Error decoding templates: \(error.localizedDescription)")
+            result(FlutterError(code: "DECODING_ERROR", message: "Failed to decode templates: \(error.localizedDescription)", details: nil))
+        }
     }
-    if let data = try? JSONEncoder().encode(templates) {
-        UserDefaults(suiteName: "group.com.example.custom_keyboard")?.set(data, forKey: "templates")
-        NotificationCenter.default.post(name: .templatesChanged, object: nil)
-        result(true)
-    } else {
-        result(FlutterError(code: "JSON_ERROR", message: "Error encoding templates", details: nil))
-    }
-}
 
     private func setActiveTemplate(call: FlutterMethodCall, result: FlutterResult) {
         guard let args = call.arguments as? [String: Any],

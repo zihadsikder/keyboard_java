@@ -342,41 +342,6 @@ class TemplatesController extends GetxController {
   }
 
   /// Get all templates from API
-  // Future<void> getAllTemplate() async {
-  //   isLoading.value = true;
-  //   String? token = AuthService.token;
-  //   try {
-  //     final response = await NetworkCaller().getRequest(
-  //       AppUrls.getAllTemplate,
-  //       token: 'Bearer $token',
-  //     );
-  //
-  //     if (response.isSuccess && response.responseData != null) {
-  //       // Check if 'data' exists and is a List
-  //       if (response.responseData['data'] is List) {
-  //         templates.value = (response.responseData['data'] as List)
-  //             .map((item) => TemplateModel.fromJson(item))
-  //             .toList();
-  //       } else {
-  //         throw Exception('Unexpected response data format: "data" field is not a List');
-  //       }
-  //     } else {
-  //       throw Exception('Failed to fetch templates: ${response.errorMessage}');
-  //     }
-  //   } catch (e) {
-  //     AppLoggerHelper.error('Error fetching templates: $e');
-  //     Get.snackbar(
-  //       'Error',
-  //       'Failed to fetch templates: $e',
-  //       snackPosition: SnackPosition.BOTTOM,
-  //     );
-  //   } finally {
-  //     isLoading.value = false;
-  //     if (Get.isDialogOpen == true) {
-  //       Get.back();
-  //     }
-  //   }
-  // }
   Future<void> getAllTemplate() async {
     isLoading.value = true;
     String? token = AuthService.token;
