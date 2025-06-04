@@ -152,11 +152,10 @@ public class CustomKeyboardService extends InputMethodService implements View.On
                                     }
                                     break;
                                 case ACTION_SETTINGS_CHANGED:
-                                    // Reload settings and update UI
                                     Log.d(TAG, "onReceive: Settings changed, reloading settings");
                                     mainHandler.post(() -> {
                                         loadSettings();
-                                        updateKeyboardLayout();
+                                        updateKeyboardLayout(); // Ensure this is called
                                     });
                                     break;
                                 case ACTION_FORCE_REFRESH:
@@ -449,37 +448,37 @@ public class CustomKeyboardService extends InputMethodService implements View.On
     private void setLettersKeyClickListeners() {
         try {
             // Row 1: QWERTYUIOP
-            setButtonClickListener(lettersView, getResourceId("key_q", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_w", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_e", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_r", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_t", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_y", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_u", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_i", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_o", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_p", "id"));
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_q", "id"), "q", "qQ");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_w", "id"), "w", "wW");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_e", "id"), "e", "eéèêëEÉÈÊË");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_r", "id"), "r", "rR");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_t", "id"), "t", "tT");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_y", "id"), "y", "yY");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_u", "id"), "u", "uúùûüUÚÙÛÜ");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_i", "id"), "i", "iíìîïIÍÌÎÏ");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_o", "id"), "o", "oóòôöOÓÒÔÖ");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_p", "id"), "p", "pP");
 
             // Row 2: ASDFGHJKL
-            setButtonClickListener(lettersView, getResourceId("key_a", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_s", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_d", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_f", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_g", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_h", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_j", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_k", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_l", "id"));
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_a", "id"), "a", "aáàâäAÁÀÂÄ");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_s", "id"), "s", "sS");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_d", "id"), "d", "dD");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_f", "id"), "f", "fF");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_g", "id"), "g", "gG");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_h", "id"), "h", "hH");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_j", "id"), "j", "jJ");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_k", "id"), "k", "kK");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_l", "id"), "l", "lL");
 
             // Row 3: ZXCVBNM + Backspace
             setButtonClickListener(lettersView, getResourceId("key_shift", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_z", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_x", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_c", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_v", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_b", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_n", "id"));
-            setButtonClickListener(lettersView, getResourceId("key_m", "id"));
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_z", "id"), "z", "zZ");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_x", "id"), "x", "xX");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_c", "id"), "c", "cçCÇ");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_v", "id"), "v", "vV");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_b", "id"), "b", "bB");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_n", "id"), "n", "nñNÑ");
+            setButtonClickListenerWithLongPress(lettersView, getResourceId("key_m", "id"), "m", "mM");
             setButtonClickListener(lettersView, getResourceId("key_backspace", "id"));
 
             // Row 4: Numbers, Space, Enter, Template
@@ -498,6 +497,103 @@ public class CustomKeyboardService extends InputMethodService implements View.On
         } catch (Exception e) {
             Log.e(TAG, "setLettersKeyClickListeners: Error setting listeners", e);
         }
+    }
+
+    // New method to set click and long-press listeners
+    private void setButtonClickListenerWithLongPress(View parentView, int buttonId, String baseChar, String accentedChars) {
+        try {
+            if (buttonId == 0) return; // Skip invalid IDs
+
+            Button button = parentView.findViewById(buttonId);
+            if (button != null) {
+                // Normal tap
+                button.setOnClickListener(this);
+
+                // Long press for accented characters
+                if (longPressAccents) {
+                    button.setOnLongClickListener(v -> {
+                        showAccentedCharactersPopup(baseChar, accentedChars);
+                        return true;
+                    });
+                }
+
+                // Determine resource name for the button
+                String resourceName = getResources().getResourceEntryName(buttonId);
+                Log.d(TAG, "setButtonClickListenerWithLongPress: Resource name for button ID " + buttonId + " is " + resourceName);
+
+                // Check if it's the backspace button and add long press functionality
+                if (resourceName != null && resourceName.contains("key_backspace")) {
+                    setBackspaceLongPressListener(button);
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "setButtonClickListenerWithLongPress: Error setting listener for button ID: " + buttonId, e);
+        }
+    }
+
+    // Method to show a popup with accented characters
+    private void showAccentedCharactersPopup(String baseChar, String accentedChars) {
+        if (!isAccentedCharactersEnabled()) return;
+
+        try {
+            // Create window parameters
+            int windowType;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                windowType = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+            } else {
+                windowType = WindowManager.LayoutParams.TYPE_PHONE;
+            }
+
+            final WindowManager.LayoutParams params = new WindowManager.LayoutParams(
+                    WindowManager.LayoutParams.WRAP_CONTENT,
+                    WindowManager.LayoutParams.WRAP_CONTENT,
+                    windowType,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                    PixelFormat.TRANSLUCENT);
+
+            params.gravity = Gravity.CENTER;
+
+            // Create a simple linear layout for the popup
+            LinearLayout popupLayout = new LinearLayout(this);
+            popupLayout.setOrientation(LinearLayout.HORIZONTAL);
+            popupLayout.setBackgroundColor(Color.WHITE);
+            popupLayout.setPadding(10, 10, 10, 10);
+
+            // Add buttons for each accented character
+            for (char c : accentedChars.toCharArray()) {
+                Button charButton = new Button(this);
+                charButton.setText(String.valueOf(c));
+                charButton.setOnClickListener(v -> {
+                    InputConnection inputConnection = getCurrentInputConnection();
+                    if (inputConnection != null) {
+                        inputConnection.commitText(String.valueOf(c), 1);
+                    }
+                    // Hide the popup after selection
+                    windowManager.removeView(popupLayout);
+                });
+                popupLayout.addView(charButton);
+            }
+
+            // Add the popup to the window
+            windowManager.addView(popupLayout, params);
+
+            // Auto-dismiss after 5 seconds
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                try {
+                    windowManager.removeView(popupLayout);
+                } catch (Exception e) {
+                    Log.e(TAG, "showAccentedCharactersPopup: Error removing popup", e);
+                }
+            }, 5000);
+
+        } catch (Exception e) {
+            Log.e(TAG, "showAccentedCharactersPopup: Error showing accented characters", e);
+        }
+    }
+
+    // Helper method to check if accented characters are enabled
+    private boolean isAccentedCharactersEnabled() {
+        return accentedCharacters && longPressAccents;
     }
 
     private void findAndSetTPLButtonListener(View parentView) {
@@ -824,6 +920,24 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             return false; // Allow other touch events to propagate
         });
     }
+
+    private String getMiddlePrediction(String currentWord) {
+        // Dummy prediction logic - replace with your actual prediction algorithm
+        // For demonstration, we'll return a common word based on the prefix
+        if (currentWord.isEmpty()) return "the";
+        if (currentWord.startsWith("h")) return "hello";
+        if (currentWord.startsWith("t")) return "this";
+        return "the"; // Default prediction
+    }
+
+    // Add a simple auto-correct method (replace with your actual auto-correction logic)
+    private String autoCorrectWord(String word) {
+        // Dummy auto-correction logic - replace with your actual algorithm
+        if (word.equalsIgnoreCase("teh")) return "the";
+        if (word.equalsIgnoreCase("adn")) return "and";
+        return word; // Return the original word if no correction is needed
+    }
+
     @Override
     public void onClick(View view) {
         try {
@@ -832,7 +946,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
 
             int id = view.getId();
             String resourceName = "";
-            //String resourceName = getResources().getResourceEntryName(id);
             try {
                 resourceName = getResources().getResourceEntryName(id);
                 Log.d(TAG, "onClick: Button clicked with resource name: " + resourceName);
@@ -845,19 +958,45 @@ public class CustomKeyboardService extends InputMethodService implements View.On
 
             // Handle special keys
             if (resourceName.contains("key_backspace")) {
-                inputConnection.deleteSurroundingText(1, 0); // Remove one character on tap
+                inputConnection.deleteSurroundingText(1, 0);
                 return;
             } else if (resourceName.contains("key_enter")) {
                 inputConnection.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER));
                 return;
             } else if (resourceName.contains("key_space")) {
-                inputConnection.commitText(" ", 1);
+                CharSequence textBeforeCursor = inputConnection.getTextBeforeCursor(100, 0);
+                String currentWord = "";
+                if (textBeforeCursor != null) {
+                    String[] words = textBeforeCursor.toString().split("\\s+");
+                    if (words.length > 0) {
+                        currentWord = words[words.length - 1];
+                    }
+                }
+
+                // Apply auto-correction if enabled
+                if (autoCorrect && !currentWord.isEmpty()) {
+                    String correctedWord = autoCorrectWord(currentWord);
+                    if (!correctedWord.equals(currentWord)) {
+                        inputConnection.deleteSurroundingText(currentWord.length(), 0);
+                        inputConnection.commitText(correctedWord + " ", 1); // Add space after corrected word
+                        return;
+                    }
+                }
+
+                // Apply quick prediction if enabled
+                if (quickPredictionInsert && !currentWord.isEmpty()) {
+                    String predictedWord = getMiddlePrediction(currentWord);
+                    inputConnection.deleteSurroundingText(currentWord.length(), 0);
+                    inputConnection.commitText(predictedWord + " ", 1); // Add space after predicted word
+                } else {
+                    inputConnection.commitText(" ", 1); // Add single space if no prediction/correction
+                }
                 return;
             } else if (resourceName.equals("key_shift")) {
                 isCapsLockOn = !isCapsLockOn;
                 updateKeyboardCase();
                 return;
-            } else if (resourceName.equals("key_numbers")) {
+            } else if (resourceName.equals("key_numbers") || resourceName.equals("key_123")) {
                 Log.d(TAG, "onClick: Switching to numbers layout");
                 switchKeyboardLayout(KEYBOARD_NUMBERS);
                 return;
@@ -869,12 +1008,7 @@ public class CustomKeyboardService extends InputMethodService implements View.On
                 Log.d(TAG, "onClick: Switching to ABC (letters) layout");
                 switchKeyboardLayout(KEYBOARD_LETTERS);
                 return;
-            } else if (resourceName.equals("key_123")) {
-                Log.d(TAG, "onClick: Switching to numbers layout");
-                switchKeyboardLayout(KEYBOARD_NUMBERS);
-                return;
             } else if (resourceName.equals("key_template") || resourceName.equals("key_tpl")) {
-                // Show template popup instead of directly inserting
                 Log.d(TAG, "onClick: Template button clicked, showing template popup");
                 showTemplatePopup();
                 return;
@@ -892,8 +1026,8 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             }
 
             // Apply case based on caps lock state (only for letter keys)
-            if (currentKeyboardLayout == KEYBOARD_LETTERS && !isCapsLockOn) {
-                text = text.toLowerCase();
+            if (currentKeyboardLayout == KEYBOARD_LETTERS) {
+                text = isCapsLockOn ? text.toUpperCase() : text.toLowerCase();
             }
 
             inputConnection.commitText(text, 1);
@@ -1188,24 +1322,39 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "loadSettings: Error loading settings", e);
         }
     }
-
     private void updateKeyboardLayout() {
         try {
-            // For the number row, we'll check if the view exists in the layout
             if (lettersView != null) {
-                ViewGroup parent = (ViewGroup) lettersView;
-                // Find the number row by its position or tag
-                // This is just a placeholder - implement according to your layout
-                if (parent.getChildCount() > 0) {
-                    View numberRowContainer = parent.getChildAt(0); // Assuming first row is number row
-                    if (numberRowContainer != null) {
-                        Log.d(TAG, "updateKeyboardLayout: Setting number row visibility: " + (showNumberRow ? "VISIBLE" : "GONE"));
-                        numberRowContainer.setVisibility(showNumberRow ? View.VISIBLE : View.GONE);
-                    }
+                // Find the number row by its ID
+                LinearLayout numberRow = lettersView.findViewById(getResourceId("number_row", "id"));
+                if (numberRow != null) {
+                    Log.d(TAG, "updateKeyboardLayout: Setting number row visibility: " + (showNumberRow ? "VISIBLE" : "GONE"));
+                    numberRow.setVisibility(showNumberRow ? View.VISIBLE : View.GONE);
+                } else {
+                    Log.e(TAG, "updateKeyboardLayout: Number row not found in layout");
                 }
             }
         } catch (Exception e) {
             Log.e(TAG, "updateKeyboardLayout: Error updating keyboard layout", e);
         }
     }
+//    private void updateKeyboardLayout() {
+//        try {
+//            // For the number row, we'll check if the view exists in the layout
+//            if (lettersView != null) {
+//                ViewGroup parent = (ViewGroup) lettersView;
+//                // Find the number row by its position or tag
+//                // This is just a placeholder - implement according to your layout
+//                if (parent.getChildCount() > 0) {
+//                    View numberRowContainer = parent.getChildAt(0); // Assuming first row is number row
+//                    if (numberRowContainer != null) {
+//                        Log.d(TAG, "updateKeyboardLayout: Setting number row visibility: " + (showNumberRow ? "VISIBLE" : "GONE"));
+//                        numberRowContainer.setVisibility(showNumberRow ? View.VISIBLE : View.GONE);
+//                    }
+//                }
+//            }
+//        } catch (Exception e) {
+//            Log.e(TAG, "updateKeyboardLayout: Error updating keyboard layout", e);
+//        }
+//    }
 }

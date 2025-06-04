@@ -1,4 +1,3 @@
-
 import 'package:get/get.dart';
 import '../../models/setting_model.dart';
 import '../../services/keyboard_service.dart';
@@ -16,14 +15,6 @@ class SettingsController extends GetxController {
     checkKeyboardStatus();
   }
 
-  // Future<void> checkKeyboardStatus() async {
-  //   isLoading.value = true;
-  //   try {
-  //     isKeyboardEnabled.value = await KeyboardService.isKeyboardEnabled();
-  //   } finally {
-  //     isLoading.value = false;
-  //   }
-  // }
   Future<void> checkKeyboardStatus() async {
     isLoading.value = true;
     try {
