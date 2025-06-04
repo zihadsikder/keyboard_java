@@ -7,46 +7,59 @@
     android:background="@drawable/bg_template_popup"
     android:padding="8dp">
 
-    <RelativeLayout
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="4dp">
+        android:fillViewport="true">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Templates"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="#333333" />
+            android:orientation="vertical">
 
-        <ImageButton
-            android:id="@+id/btn_close"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_alignParentEnd="true"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:src="@android:drawable/ic_menu_close_clear_cancel"
-            android:contentDescription="Close" />
-    </RelativeLayout>
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp">
 
-    <TextView
-        android:id="@+id/no_templates_text"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="No templates available"
-        android:textAlignment="center"
-        android:padding="16dp"
-        android:textColor="#666666"
-        android:visibility="gone" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Templates"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="#333333" />
 
-    <GridView
-        android:id="@+id/template_grid_view"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:numColumns="2"
-        android:verticalSpacing="8dp"
-        android:horizontalSpacing="8dp"
-        android:stretchMode="columnWidth"
-        android:gravity="center" />
+                <ImageButton
+                    android:id="@+id/btn_close"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_alignParentEnd="true"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:src="@android:drawable/ic_menu_close_clear_cancel"
+                    android:contentDescription="Close" />
+            </RelativeLayout>
+
+            <TextView
+                android:id="@+id/no_templates_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="No templates available"
+                android:textAlignment="center"
+                android:padding="16dp"
+                android:textColor="#666666"
+                android:visibility="gone" />
+
+            <GridView
+                android:id="@+id/template_grid_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:numColumns="2"
+                android:verticalSpacing="8dp"
+                android:horizontalSpacing="8dp"
+                android:stretchMode="columnWidth"
+                android:gravity="center"
+                android:scrollbars="none" />
+        </LinearLayout>
+    </ScrollView>
 </LinearLayout>

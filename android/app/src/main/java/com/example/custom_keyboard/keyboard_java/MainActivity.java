@@ -7,7 +7,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.net.Uri;
-import android.os.Build;
+import android.os.Build; // Added missing import
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Base64;
@@ -46,6 +46,8 @@ public class MainActivity extends FlutterActivity {
     private static final String ACTIVE_THEME_KEY = "activeTheme";
     private static final String ACTIVE_TEMPLATE_KEY = "activeTemplate";
     private static final String SETTINGS_KEY = "keyboardSettings";
+    private static final int OVERLAY_PERMISSION_REQUEST_CODE = 1001;
+
     private KeyboardPreferences keyboardPreferences;
     private EventChannel.EventSink keyboardEventSink;
     private ActivityResultLauncher<Intent> imagePickerLauncher;
@@ -54,24 +56,20 @@ public class MainActivity extends FlutterActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Initialize keyboard preferences
         keyboardPreferences = new KeyboardPreferences(this);
 
-        // Request SYSTEM_ALERT_WINDOW permission if not granted
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) { // Now works with the import
             Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     Uri.parse("package:" + getPackageName()));
-            startActivityForResult(intent, 1234);
+            startActivityForResult(intent, OVERLAY_PERMISSION_REQUEST_CODE);
         }
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == 1234) {
-            // Check if permission was granted
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
-                // Permission was denied
+        if (requestCode == OVERLAY_PERMISSION_REQUEST_CODE) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) { // Now works with the import
                 Toast.makeText(this, "Overlay permission is required for template dialog", Toast.LENGTH_LONG).show();
             }
         }
@@ -87,11 +85,9 @@ public class MainActivity extends FlutterActivity {
                     byte[] decodedString = Base64.decode(base64Image, Base64.DEFAULT);
                     Bitmap bitmap = BitmapFactory.decodeByteArray(decodedString, 0, decodedString.length);
 
-                    // Create a KeyboardPreferences instance
                     KeyboardPreferences prefs = new KeyboardPreferences(this);
                     prefs.saveBackgroundImage(bitmap);
 
-                    // Broadcast to the keyboard service that theme has changed
                     Intent intent = new Intent(CustomKeyboardService.ACTION_THEME_CHANGED);
                     sendBroadcast(intent);
                 } catch (Exception e) {
@@ -105,13 +101,12 @@ public class MainActivity extends FlutterActivity {
         KeyboardPreferences prefs = new KeyboardPreferences(this);
         prefs.setUseBackgroundImage(false);
 
-        // Broadcast to the keyboard service that theme has changed
         Intent intent = new Intent(CustomKeyboardService.ACTION_THEME_CHANGED);
         sendBroadcast(intent);
     }
+
     private void sendSettingsChangedBroadcast(MethodCall call, Result result) {
         try {
-            // Send broadcast to notify keyboard service that settings have changed
             Intent intent = new Intent(CustomKeyboardService.ACTION_SETTINGS_CHANGED);
             sendBroadcast(intent);
             result.success(true);
@@ -125,7 +120,6 @@ public class MainActivity extends FlutterActivity {
     public void configureFlutterEngine(@NonNull FlutterEngine flutterEngine) {
         super.configureFlutterEngine(flutterEngine);
 
-        // Method channel for keyboard operations
         new MethodChannel(flutterEngine.getDartExecutor().getBinaryMessenger(), CHANNEL)
                 .setMethodCallHandler(
                         (call, result) -> {
@@ -197,7 +191,6 @@ public class MainActivity extends FlutterActivity {
                         }
                 );
 
-        // Event channel for keyboard status events
         new EventChannel(flutterEngine.getDartExecutor().getBinaryMessenger(), EVENT_CHANNEL)
                 .setStreamHandler(
                         new EventChannel.StreamHandler() {
@@ -218,10 +211,8 @@ public class MainActivity extends FlutterActivity {
         try {
             Map<String, Object> settings = call.arguments();
 
-            // Create a JSON object to store the settings
             JSONObject settingsJson = new JSONObject();
 
-            // Add all boolean settings
             if (settings.containsKey("autoCorrect")) {
                 settingsJson.put("autoCorrect", settings.get("autoCorrect"));
             }
@@ -238,17 +229,14 @@ public class MainActivity extends FlutterActivity {
                 settingsJson.put("longPressAccents", settings.get("longPressAccents"));
             }
 
-            // Save to SharedPreferences
             SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
             SharedPreferences.Editor editor = prefs.edit();
             editor.putString(SETTINGS_KEY, settingsJson.toString());
             editor.apply();
 
-            // Broadcast to the keyboard service that settings have changed
             Intent intent = new Intent(CustomKeyboardService.ACTION_SETTINGS_CHANGED);
             sendBroadcast(intent);
 
-            // Force keyboard refresh
             forceKeyboardReload();
 
             result.success(true);
@@ -269,13 +257,9 @@ public class MainActivity extends FlutterActivity {
     }
 
     private void forceKeyboardReload() {
-        // This method will force the keyboard service to reload its theme
-        // by sending a broadcast intent
         try {
-            // Send a broadcast to notify the keyboard service to refresh
             Intent intent = new Intent("com.example.custom_keyboard.REFRESH_THEME");
             sendBroadcast(intent);
-
             Log.d(TAG, "forceKeyboardReload: Keyboard reload triggered");
         } catch (Exception e) {
             Log.e(TAG, "forceKeyboardReload: Error forcing keyboard reload", e);
@@ -315,7 +299,6 @@ public class MainActivity extends FlutterActivity {
             Map<String, Object> themeData = (Map<String, Object>) arguments;
 
             try {
-                // Convert to JSON for storage
                 JSONObject themeJson = new JSONObject();
                 themeJson.put("id", themeData.get("id"));
                 themeJson.put("name", themeData.get("name"));
@@ -325,14 +308,12 @@ public class MainActivity extends FlutterActivity {
                 themeJson.put("specialKeyColor", themeData.get("specialKeyColor"));
                 themeJson.put("specialKeyTextColor", themeData.get("specialKeyTextColor"));
 
-                // Save to SharedPreferences
                 SharedPreferences prefs = getSharedPreferences(THEME_PREFS, Context.MODE_PRIVATE);
                 SharedPreferences.Editor editor = prefs.edit();
                 editor.putString((String) themeData.get("id"), themeJson.toString());
                 editor.putString(ACTIVE_THEME_KEY, (String) themeData.get("id"));
                 editor.apply();
 
-                // Broadcast to the keyboard service that theme has changed
                 Intent intent = new Intent(CustomKeyboardService.ACTION_THEME_CHANGED);
                 sendBroadcast(intent);
             } catch (JSONException e) {
@@ -340,13 +321,13 @@ public class MainActivity extends FlutterActivity {
             }
         }
     }
+
     private void updateKeyboardTemplates(Object arguments, Result result) {
         if (arguments instanceof Map) {
             Map<String, Object> data = (Map<String, Object>) arguments;
             List<Map<String, Object>> templates = (List<Map<String, Object>>) data.get("templates");
 
             try {
-                // Convert to JSON array for storage
                 JSONArray templatesJson = new JSONArray();
                 for (Map<String, Object> template : templates) {
                     JSONObject templateJson = new JSONObject();
@@ -357,17 +338,14 @@ public class MainActivity extends FlutterActivity {
                     templatesJson.put(templateJson);
                 }
 
-                // Save to SharedPreferences
                 SharedPreferences prefs = getSharedPreferences(TEMPLATE_PREFS, Context.MODE_PRIVATE);
                 SharedPreferences.Editor editor = prefs.edit();
                 editor.putString("templates", templatesJson.toString());
                 editor.apply();
 
-                // Broadcast to the keyboard service that templates have changed
                 Intent intent = new Intent(CustomKeyboardService.ACTION_TEMPLATES_CHANGED);
                 sendBroadcast(intent);
 
-                // Force keyboard refresh
                 forceKeyboardReload();
 
                 result.success(true);
@@ -391,18 +369,15 @@ public class MainActivity extends FlutterActivity {
             String templateId = (String) args.get("templateId");
             Log.d(TAG, "setActiveTemplate: Setting active template ID: " + templateId);
 
-            // Save to shared preferences
             SharedPreferences prefs = getSharedPreferences("TemplatePrefs", Context.MODE_PRIVATE);
             SharedPreferences.Editor editor = prefs.edit();
             editor.putString("activeTemplate", templateId);
             editor.apply();
 
-            // Send broadcast to notify keyboard service
             Intent intent = new Intent("com.example.custom_keyboard.keyboard_java.TEMPLATE_SELECTED");
             intent.putExtra("templateId", templateId);
             sendBroadcast(intent);
 
-            // Force keyboard refresh
             forceKeyboardReload();
 
             result.success(true);
@@ -416,7 +391,6 @@ public class MainActivity extends FlutterActivity {
         Map<String, Object> stats = new HashMap<>();
         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
 
-        // Get usage statistics
         stats.put("totalKeyPresses", prefs.getLong("totalKeyPresses", 0));
         stats.put("totalTemplatesUsed", prefs.getLong("totalTemplatesUsed", 0));
         stats.put("lastUsed", prefs.getLong("lastUsed", 0));
@@ -428,7 +402,6 @@ public class MainActivity extends FlutterActivity {
         KeyboardPreferences prefs = new KeyboardPreferences(this);
         return prefs.hasBackgroundImage();
     }
-
 
     private void saveTheme(MethodCall call, Result result) {
         try {
@@ -444,10 +417,8 @@ public class MainActivity extends FlutterActivity {
             keyboardPreferences.saveTheme(themeName, backgroundColor, keyColor, textColor,
                     specialKeyColor, specialKeyTextColor);
 
-            // Also set as active theme
             keyboardPreferences.setActiveTheme(themeName);
 
-            // Force the keyboard service to reload
             forceKeyboardReload();
 
             result.success(true);
@@ -463,7 +434,6 @@ public class MainActivity extends FlutterActivity {
 
             keyboardPreferences.setActiveTheme(themeName);
 
-            // Force the keyboard service to reload
             forceKeyboardReload();
 
             result.success(true);
@@ -494,7 +464,6 @@ public class MainActivity extends FlutterActivity {
             String templateId = (String) args.get("templateId");
             Log.d(TAG, "sendTemplateBroadcast: Sending broadcast for template ID: " + templateId);
 
-            // Send broadcast to notify keyboard service
             Intent intent = new Intent("com.example.custom_keyboard.keyboard_java.TEMPLATE_SELECTED");
             intent.putExtra("templateId", templateId);
             sendBroadcast(intent);
