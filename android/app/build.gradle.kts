@@ -13,6 +13,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+
     }
 //    tasks.withType<JavaCompile>().configureEach {
 //        options.compilerArgs.add("-Xlint:unchecked")
@@ -48,5 +49,6 @@ flutter {
 }
 dependencies {
     implementation("androidx.recyclerview:recyclerview:1.2.1")
+    implementation("org.json:json:20231013")
     // Add other dependencies like this
 }

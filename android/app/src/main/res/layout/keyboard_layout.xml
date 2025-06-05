@@ -5,6 +5,115 @@
     android:orientation="vertical"
     android:background="#EEEEEE">
 
+    <!-- Row 0: Number Row (Hidden by default, shown when showNumberRow is true) -->
+    <LinearLayout
+        android:id="@+id/number_row"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/key_1"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="1"
+            android:layout_margin="2dp"
+            android:background="#FFFFFF"
+            android:textColor="#000000" />
+
+        <Button
+            android:id="@+id/key_2"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="2"
+            android:layout_margin="2dp"
+            android:background="#FFFFFF"
+            android:textColor="#000000" />
+
+        <Button
+            android:id="@+id/key_3"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="3"
+            android:layout_margin="2dp"
+            android:background="#FFFFFF"
+            android:textColor="#000000" />
+
+        <Button
+            android:id="@+id/key_4"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="4"
+            android:layout_margin="2dp"
+            android:background="#FFFFFF"
+            android:textColor="#000000" />
+
+        <Button
+            android:id="@+id/key_5"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="5"
+            android:layout_margin="2dp"
+            android:background="#FFFFFF"
+            android:textColor="#000000" />
+
+        <Button
+            android:id="@+id/key_6"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="6"
+            android:layout_margin="2dp"
+            android:background="#FFFFFF"
+            android:textColor="#000000" />
+
+        <Button
+            android:id="@+id/key_7"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="7"
+            android:layout_margin="2dp"
+            android:background="#FFFFFF"
+            android:textColor="#000000" />
+
+        <Button
+            android:id="@+id/key_8"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="8"
+            android:layout_margin="2dp"
+            android:background="#FFFFFF"
+            android:textColor="#000000" />
+
+        <Button
+            android:id="@+id/key_9"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="9"
+            android:layout_margin="2dp"
+            android:background="#FFFFFF"
+            android:textColor="#000000" />
+
+        <Button
+            android:id="@+id/key_0"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="0"
+            android:layout_margin="2dp"
+            android:background="#FFFFFF"
+            android:textColor="#000000" />
+    </LinearLayout>
+
     <!-- Row 1: QWERTYUIOP -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -31,7 +140,6 @@
             android:background="#FFFFFF"
             android:textColor="#000000" />
 
-        <!-- Add other keys for this row -->
         <Button
             android:id="@+id/key_e"
             android:layout_width="0dp"
@@ -129,7 +237,6 @@
             android:background="#FFFFFF"
             android:textColor="#000000" />
 
-        <!-- Add other keys for this row -->
         <Button
             android:id="@+id/key_s"
             android:layout_width="0dp"
@@ -237,7 +344,6 @@
             android:background="#FFFFFF"
             android:textColor="#000000" />
 
-        <!-- Add other keys for this row -->
         <Button
             android:id="@+id/key_x"
             android:layout_width="0dp"

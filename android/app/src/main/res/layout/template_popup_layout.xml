@@ -40,13 +40,15 @@
         android:textColor="#666666"
         android:visibility="gone" />
 
+    <!-- Ensure GridView can scroll by allowing it to expand -->
     <GridView
         android:id="@+id/template_grid_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:numColumns="2"
-        android:verticalSpacing="8dp"
-        android:horizontalSpacing="8dp"
-        android:stretchMode="columnWidth"
-        android:gravity="center" />
+    android:numColumns="2"
+    android:verticalSpacing="8dp"
+    android:horizontalSpacing="8dp"
+    android:stretchMode="columnWidth"
+    android:gravity="center"
+    android:scrollbars="vertical" />
 </LinearLayout>
