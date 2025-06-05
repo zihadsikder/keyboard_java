@@ -49,6 +49,6 @@ flutter {
 }
 dependencies {
     implementation("androidx.recyclerview:recyclerview:1.2.1")
-    implementation("org.json:json:20231013")
+    //implementation("org.json:json:20231013")
     // Add other dependencies like this
 }
