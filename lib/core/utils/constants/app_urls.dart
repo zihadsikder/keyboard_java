@@ -2,7 +2,7 @@ class AppUrls {
   AppUrls._();
 
   //static const String _baseUrl = 'http://10.0.20.36:8001/api/v1';
-  static const String _baseUrl = 'http://69.62.112.177:8001/api/v1';
+  static const String _baseUrl = 'https://api.swiftxt.com/api/v1';
 
   static const String register = '$_baseUrl/auth/register-user';
   static const String login = '$_baseUrl/auth/login';
