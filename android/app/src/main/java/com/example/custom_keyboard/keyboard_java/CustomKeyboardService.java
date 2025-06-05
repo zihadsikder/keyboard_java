@@ -344,6 +344,9 @@ public class CustomKeyboardService extends InputMethodService implements View.On
                 View numberRow = createNumberRow();
                 if (numberRow != null) {
                     container.addView(numberRow);
+                    // Ensure all number keys have listeners
+                    setNumberRowKeyClickListeners(numberRow);
+                    Log.d(TAG, "onCreateInputView: Added and configured number row");
                 }
             }
 
@@ -397,6 +400,7 @@ public class CustomKeyboardService extends InputMethodService implements View.On
                 View numberRow = createNumberRow();
                 if (numberRow != null) {
                     container.addView(numberRow);
+                    setNumberRowKeyClickListeners(numberRow); // Ensure click listeners are set
                     Log.d(TAG, "switchKeyboardLayout: Added number row to container for non-numbers layout");
                 }
             }
@@ -411,6 +415,22 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             applyThemeToView(container);
             setInputView(container);
             container.requestLayout();
+
+            // Disable "123" button action if number row is already visible
+            if (showNumberRow && layout == KEYBOARD_LETTERS) {
+                Button numbersButton = lettersView.findViewById(getResourceId("key_123", "id"));
+                if (numbersButton != null) {
+                    numbersButton.setOnClickListener(null); // Disable the switch to numbers layout
+                    Log.d(TAG, "switchKeyboardLayout: Disabled '123' button action due to visible number row");
+                }
+            } else if (layout == KEYBOARD_LETTERS) {
+                // Re-enable "123" button action if number row is not visible
+                Button numbersButton = lettersView.findViewById(getResourceId("key_123", "id"));
+                if (numbersButton != null) {
+                    numbersButton.setOnClickListener(v -> switchKeyboardLayout(KEYBOARD_NUMBERS));
+                    Log.d(TAG, "switchKeyboardLayout: Re-enabled '123' button action");
+                }
+            }
 
             Log.d(TAG, "switchKeyboardLayout: Successfully switched to layout " + layout);
         } catch (Exception e) {
@@ -564,6 +584,27 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "updateKeyboardLayout: Error updating keyboard layout", e);
         }
     }
+    private void loadSettings() {
+        try {
+            SharedPreferences prefs = getSharedPreferences("KeyboardPrefs", Context.MODE_PRIVATE);
+            String settingsJson = prefs.getString("keyboardSettings", null);
+            if (settingsJson != null) {
+                try {
+                    JSONObject json = new JSONObject(settingsJson);
+                    autoCorrect = json.optBoolean("autoCorrect", true);
+                    quickPredictionInsert = json.optBoolean("quickPredictionInsert", true);
+                    showNumberRow = json.optBoolean("showNumberRow", false);
+                    accentedCharacters = json.optBoolean("accentedCharacters", true);
+                    longPressAccents = json.optBoolean("longPressAccents", false);
+                    Log.d(TAG, "loadSettings: Settings loaded - showNumberRow: " + showNumberRow);
+                } catch (JSONException e) {
+                    Log.e(TAG, "loadSettings: Error parsing settings JSON", e);
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "loadSettings: Error loading settings", e);
+        }
+    }
     public static class KeyboardUtils {
         private static final String TAG = "KeyboardUtils";
         private static final String WORD_LIST_FILE = "word_list";
@@ -622,37 +663,80 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             return dp[s1.length()][s2.length()];
         }
 
-        public static String autoCorrectWord(String word, Context context) {
-            if (word == null || word.isEmpty()) return word;
-            String lowerWord = word.toLowerCase();
-            if (wordSet.isEmpty()) {
-                initialize(context);
-            }
-            if (wordSet.contains(lowerWord)) {
-                return word;
-            }
-            String closestWord = lowerWord;
-            int minDistance = Integer.MAX_VALUE;
-            for (String validWord : wordSet) {
-                int distance = calculateLevenshteinDistance(lowerWord, validWord);
-                if (distance < minDistance) {
-                    minDistance = distance;
-                    closestWord = validWord;
-                }
-            }
-            return minDistance <= 2 ? closestWord : word;
+//        public static String autoCorrectWord(String word, Context context) {
+//            if (word == null || word.isEmpty()) return word;
+//            String lowerWord = word.toLowerCase();
+//            if (wordSet.isEmpty()) {
+//                initialize(context);
+//            }
+//            if (wordSet.contains(lowerWord)) {
+//                return word;
+//            }
+//            String closestWord = lowerWord;
+//            int minDistance = Integer.MAX_VALUE;
+//            for (String validWord : wordSet) {
+//                int distance = calculateLevenshteinDistance(lowerWord, validWord);
+//                if (distance < minDistance) {
+//                    minDistance = distance;
+//                    closestWord = validWord;
+//                }
+//            }
+//            return minDistance <= 2 ? closestWord : word;
+//        }
+public static String autoCorrectWord(String word, Context context) {
+    // Return a space for null or empty input, per your requirement
+    if (word == null || word.isEmpty()) {
+        Log.d(TAG, "autoCorrectWord: Input is null or empty, returning space");
+        return " ";
+    }
+
+    // Convert to lowercase for comparison
+    String lowerWord = word.toLowerCase();
+    Log.d(TAG, "autoCorrectWord: Processing word: " + word + " (lowercase: " + lowerWord);
+
+    // Ensure wordSet is initialized
+    if (wordSet.isEmpty()) {
+        Log.d(TAG, "autoCorrectWord: Initializing wordSet");
+        initialize(context);
+    }
+
+    // Check for exact match (case-insensitive)
+    if (wordSet.contains(lowerWord)) {
+        Log.d(TAG, "autoCorrectWord: Exact match found, returning original word: " + word);
+        return word;
+    }
+
+    // Find closest word using Levenshtein distance
+    String closestWord = null;
+    int minDistance = Integer.MAX_VALUE;
+    for (String validWord : wordSet) {
+        int distance = calculateLevenshteinDistance(lowerWord, validWord);
+        if (distance < minDistance) {
+            minDistance = distance;
+            closestWord = validWord;
         }
+    }
+
+    // Return the closest word if within threshold, otherwise a space
+    if (minDistance <= 2 && closestWord != null) {
+        Log.d(TAG, "autoCorrectWord: Corrected " + word + " to " + closestWord + " (distance: " + minDistance + ")");
+        return closestWord;
+    } else {
+        Log.d(TAG, "autoCorrectWord: No close match found for " + word + ", returning space");
+        return " ";
+    }
+}
 
         public static String getMiddlePrediction(String currentWord, Context context) {
             if (currentWord == null || currentWord.isEmpty()) {
-                return "the";
+                return " "; // Return space for null or empty input
             }
             if (prefixMap.isEmpty()) {
                 initialize(context);
             }
             String lowerWord = currentWord.toLowerCase();
-            String prediction = prefixMap.getOrDefault(lowerWord, "the");
-            return prediction.startsWith(lowerWord) ? prediction : "the";
+            String prediction = prefixMap.getOrDefault(lowerWord, " "); // Return space if no prediction found
+            return prediction.startsWith(lowerWord) ? prediction : " "; // Return space if prediction doesn't start with currentWord
         }
     }
     private void removeAllViews(ViewGroup viewGroup) {
@@ -695,6 +779,10 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             setButtonClickListenerWithLongPress(lettersView, getResourceId("key_m", "id"), "m", "mM");
             setButtonClickListener(lettersView, getResourceId("key_backspace", "id"));
             setButtonClickListener(lettersView, getResourceId("key_numbers", "id"));
+            Button numbersButton = lettersView.findViewById(getResourceId("key_123", "id"));
+            if (numbersButton != null) {
+                numbersButton.setOnClickListener(v -> switchKeyboardLayout(KEYBOARD_NUMBERS));
+            }
             setButtonClickListener(lettersView, getResourceId("key_space", "id"));
             setButtonClickListener(lettersView, getResourceId("key_enter", "id"));
             setButtonClickListener(lettersView, getResourceId("key_template", "id"));
@@ -726,27 +814,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             }
         } catch (Exception e) {
             Log.e(TAG, "setButtonClickListenerWithLongPress: Error setting listener for button ID: " + buttonId, e);
-        }
-    }
-    private void loadSettings() {
-        try {
-            SharedPreferences prefs = getSharedPreferences("KeyboardPrefs", Context.MODE_PRIVATE);
-            String settingsJson = prefs.getString("keyboardSettings", null);
-            if (settingsJson != null) {
-                try {
-                    JSONObject json = new JSONObject(settingsJson);
-                    autoCorrect = json.optBoolean("autoCorrect", true);
-                    quickPredictionInsert = json.optBoolean("quickPredictionInsert", true);
-                    showNumberRow = json.optBoolean("showNumberRow", false);
-                    accentedCharacters = json.optBoolean("accentedCharacters", true);
-                    longPressAccents = json.optBoolean("longPressAccents", false);
-                    Log.d(TAG, "loadSettings: Settings loaded - showNumberRow: " + showNumberRow);
-                } catch (JSONException e) {
-                    Log.e(TAG, "loadSettings: Error parsing settings JSON", e);
-                }
-            }
-        } catch (Exception e) {
-            Log.e(TAG, "loadSettings: Error loading settings", e);
         }
     }
     private void showAccentedCharactersPopup(String baseChar, String accentedChars) {
