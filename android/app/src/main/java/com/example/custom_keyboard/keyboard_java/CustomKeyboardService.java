@@ -173,7 +173,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "onCreate: Error initializing keyboard service", e);
         }
     }
-
     @Override
     public void onDestroy() {
         try {
@@ -192,7 +191,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
         }
         super.onDestroy();
     }
-
     @Override
     public void onClick(View view) {
         try {
@@ -245,7 +243,7 @@ public class CustomKeyboardService extends InputMethodService implements View.On
                 isCapsLockOn = !isCapsLockOn;
                 updateKeyboardCase();
                 return;
-            } else if (resourceName.equals("key_numbers") || resourceName.equals("key_123")) {
+            } else if (resourceName.equals("key_numbers")) {
                 Log.d(TAG, "onClick: Switching to numbers layout with number row");
                 switchKeyboardLayout(KEYBOARD_NUMBERS); // Always show number row when 123 is pressed
                 return;
@@ -282,7 +280,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "onClick: Error handling click event", e);
         }
     }
-
     @Override
     public View onCreateInputView() {
         Log.d(TAG, "onCreateInputView: Creating input view");
@@ -290,9 +287,11 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             LinearLayout container = new LinearLayout(this);
             container.setLayoutParams(new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
+                    LinearLayout.LayoutParams.WRAP_CONTENT // Ensure height wraps content
             ));
             container.setOrientation(LinearLayout.VERTICAL);
+            container.setPadding(0, 0, 0, 0); // Remove any default padding
+
             try {
                 int keyboardLayoutId = getResourceId("keyboard_layout", "layout");
                 int keyboardLayoutNumbersId = getResourceId("keyboard_layout_numbers", "layout");
@@ -322,11 +321,11 @@ public class CustomKeyboardService extends InputMethodService implements View.On
                 Log.d(TAG, "onCreateInputView: Layouts inflated successfully");
             } catch (Exception e) {
                 Log.e(TAG, "onCreateInputView: Error inflating layouts", e);
-                // Fallback to just empty layouts
                 lettersView = new LinearLayout(this);
                 numbersView = new LinearLayout(this);
                 symbolsView = new LinearLayout(this);
-        }
+            }
+
             // Set click listeners for all layouts
             setLettersKeyClickListeners();
             setNumbersKeyClickListeners();
@@ -340,13 +339,19 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             // Set the current view
             keyboardView = getCurrentKeyboardView();
 
-            // Add the current keyboard view to the container
+            // Add number row only for non-numbers layouts if showNumberRow is true
+            if (currentKeyboardLayout != KEYBOARD_NUMBERS && showNumberRow) {
+                View numberRow = createNumberRow();
+                if (numberRow != null) {
+                    container.addView(numberRow);
+                }
+            }
+
             container.addView(keyboardView);
 
             return container;
         } catch (Exception e) {
             Log.e(TAG, "onCreateInputView: Error creating input view", e);
-            // Return an empty view as fallback
             LinearLayout fallbackView = new LinearLayout(this);
             fallbackView.setLayoutParams(new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -355,13 +360,210 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             return fallbackView;
         }
     }
-
-
-    private void resetLayoutState() {
-        isCapsLockOn = false;
-        isSymbolsShown = false;
+    private View getCurrentKeyboardView() {
+        switch (currentKeyboardLayout) {
+            case KEYBOARD_NUMBERS:
+                Log.d(TAG, "getCurrentKeyboardView: Returning numbers view");
+                return numbersView;
+            case KEYBOARD_SYMBOLS:
+                Log.d(TAG, "getCurrentKeyboardView: Returning symbols view");
+                return symbolsView;
+            case KEYBOARD_LETTERS:
+            default:
+                Log.d(TAG, "getCurrentKeyboardView: Returning letters view");
+                return lettersView;
+        }
     }
+    private void switchKeyboardLayout(int layout) {
+        Log.d(TAG, "switchKeyboardLayout: Switching to layout: " + layout);
+        try {
+            resetLayoutState();
+            if (currentKeyboardLayout == layout) {
+                return;
+            }
+            currentKeyboardLayout = layout;
 
+            // Create a new container for the layout
+            LinearLayout container = new LinearLayout(this);
+            container.setLayoutParams(new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT // Ensure height wraps content
+            ));
+            container.setOrientation(LinearLayout.VERTICAL);
+            container.setPadding(0, 0, 0, 0); // Remove any default padding
+
+            // Add number row only for non-numbers layouts if showNumberRow is true
+            if (layout != KEYBOARD_NUMBERS && showNumberRow) {
+                View numberRow = createNumberRow();
+                if (numberRow != null) {
+                    container.addView(numberRow);
+                    Log.d(TAG, "switchKeyboardLayout: Added number row to container for non-numbers layout");
+                }
+            }
+
+            // Remove the current keyboard view from its parent if it exists
+            if (keyboardView != null && keyboardView.getParent() != null) {
+                ((ViewGroup) keyboardView.getParent()).removeView(keyboardView);
+            }
+            keyboardView = getCurrentKeyboardView();
+
+            container.addView(keyboardView);
+            applyThemeToView(container);
+            setInputView(container);
+            container.requestLayout();
+
+            Log.d(TAG, "switchKeyboardLayout: Successfully switched to layout " + layout);
+        } catch (Exception e) {
+            Log.e(TAG, "switchKeyboardLayout: Error switching layout", e);
+        }
+    }
+    private View createNumberRow() {
+        try {
+            int numberRowLayoutId = getResourceId("number_row", "layout");
+            if (numberRowLayoutId == 0) {
+                Log.e(TAG, "createNumberRow: Could not find number_row resource");
+                return null;
+            }
+            View numberRow = LayoutInflater.from(this).inflate(numberRowLayoutId, null);
+            setNumberRowKeyClickListeners(numberRow);
+            return numberRow;
+        } catch (Exception e) {
+            Log.e(TAG, "createNumberRow: Error creating number row", e);
+            return null;
+        }
+    }
+    private void setNumberRowKeyClickListeners(View numberRow) {
+        try {
+            for (int i = 0; i <= 9; i++) {
+                int resId = getResources().getIdentifier("key_" + i, "id", getPackageName());
+                setButtonClickListener(numberRow, resId);
+            }
+            Log.d(TAG, "setNumberRowKeyClickListeners: Listeners set successfully");
+        } catch (Exception e) {
+            Log.e(TAG, "setNumberRowKeyClickListeners: Error setting listeners", e);
+        }
+    }
+    private void setNumbersKeyClickListeners() {
+        try {
+            // Set listeners for number keys
+            for (int i = 0; i <= 9; i++) {
+                int resId = getResources().getIdentifier("key_" + i, "id", getPackageName());
+                setButtonClickListener(numbersView, resId);
+            }
+
+            // Set listeners for symbol keys in the numbers layout
+            setButtonClickListener(numbersView, getResourceId("key_at", "id"));
+            setButtonClickListener(numbersView, getResourceId("key_hash", "id"));
+            setButtonClickListener(numbersView, getResourceId("key_dollar_num", "id"));
+            setButtonClickListener(numbersView, getResourceId("key_percent_num", "id"));
+            setButtonClickListener(numbersView, getResourceId("key_ampersand_num", "id"));
+            setButtonClickListener(numbersView, getResourceId("key_minus_num", "id"));
+            setButtonClickListener(numbersView, getResourceId("key_plus_num", "id"));
+            setButtonClickListener(numbersView, getResourceId("key_left_paren_num", "id"));
+            setButtonClickListener(numbersView, getResourceId("key_right_paren_num", "id"));
+            setButtonClickListener(numbersView, getResourceId("key_exclamation_num", "id"));
+            setButtonClickListener(numbersView, getResourceId("key_asterisk_num", "id"));
+            setButtonClickListener(numbersView, getResourceId("key_quote_num", "id"));
+            setButtonClickListener(numbersView, getResourceId("key_colon_num", "id"));
+            setButtonClickListener(numbersView, getResourceId("key_semicolon_num", "id"));
+            setButtonClickListener(numbersView, getResourceId("key_slash_num", "id"));
+            setButtonClickListener(numbersView, getResourceId("key_question_num", "id"));
+            setButtonClickListener(numbersView, getResourceId("key_comma_num", "id"));
+            setButtonClickListener(numbersView, getResourceId("key_period_num", "id"));
+
+            // Add listener for the ABC key
+            Button abcButton = numbersView.findViewById(getResourceId("key_abc", "id"));
+            if (abcButton != null) {
+                abcButton.setOnClickListener(v -> switchKeyboardLayout(KEYBOARD_LETTERS));
+            }
+
+            // Add listener for the symbols key
+            Button symbolsButton = numbersView.findViewById(getResourceId("key_symbols", "id"));
+            if (symbolsButton != null) {
+                symbolsButton.setOnClickListener(v -> switchKeyboardLayout(KEYBOARD_SYMBOLS));
+            }
+
+            // Add listeners for space, backspace, enter
+            setButtonClickListener(numbersView, getResourceId("key_space_num", "id"));
+            setButtonClickListener(numbersView, getResourceId("key_backspace_num", "id"));
+            setButtonClickListener(numbersView, getResourceId("key_enter_num", "id"));
+
+            Log.d(TAG, "setNumbersKeyClickListeners: Listeners set successfully");
+        } catch (Exception e) {
+            Log.e(TAG, "setNumbersKeyClickListeners: Error setting listeners", e);
+        }
+    }
+    private void setSymbolsKeyClickListeners() {
+        try {
+            setButtonClickListener(symbolsView, getResourceId("key_tilde", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_grave", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_exclamation", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_at_sym", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_hash_sym", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_dollar", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_percent", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_caret", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_ampersand", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_asterisk", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_left_paren", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_right_paren", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_underscore", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_plus", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_minus", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_equals", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_left_brace", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_right_brace", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_left_bracket", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_right_bracket", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_backslash", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_pipe", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_colon", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_semicolon", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_quote", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_double_quote", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_less_than", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_greater_than", "id"));
+            Button abcButton = symbolsView.findViewById(getResourceId("key_abc_sym", "id"));
+            if (abcButton != null) {
+                abcButton.setOnClickListener(v -> switchKeyboardLayout(KEYBOARD_LETTERS));
+            }
+            Button numbersButton = symbolsView.findViewById(getResourceId("key_123", "id"));
+            if (numbersButton != null) {
+                numbersButton.setOnClickListener(v -> switchKeyboardLayout(KEYBOARD_NUMBERS));
+            }
+            setButtonClickListener(symbolsView, getResourceId("key_space_sym", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_backspace_sym", "id"));
+            setButtonClickListener(symbolsView, getResourceId("key_enter_sym", "id"));
+            Log.d(TAG, "setSymbolsKeyClickListeners: Listeners set successfully");
+        } catch (Exception e) {
+            Log.e(TAG, "setSymbolsKeyClickListeners: Error setting listeners", e);
+        }
+    }
+    private int getResourceId(String name, String type) {
+        try {
+            return getResources().getIdentifier(name, type, getPackageName());
+        } catch (Exception e) {
+            Log.e(TAG, "getResourceId: Error getting resource ID for " + name, e);
+            return 0;
+        }
+    }
+    private void updateKeyboardLayout() {
+        try {
+            if (lettersView != null && lettersView instanceof ViewGroup) {
+                ViewGroup parent = (ViewGroup) lettersView;
+                if (parent.getChildCount() > 0) {
+                    View numberRowContainer = parent.getChildAt(0);
+                    if (numberRowContainer != null) {
+                        Log.d(TAG, "updateKeyboardLayout: Setting number row visibility: " + (showNumberRow ? "VISIBLE" : "GONE"));
+                        numberRowContainer.setVisibility(showNumberRow ? View.VISIBLE : View.GONE);
+                    }
+                }
+            }
+            switchKeyboardLayout(currentKeyboardLayout);
+        } catch (Exception e) {
+            Log.e(TAG, "updateKeyboardLayout: Error updating keyboard layout", e);
+        }
+    }
     public static class KeyboardUtils {
         private static final String TAG = "KeyboardUtils";
         private static final String WORD_LIST_FILE = "word_list";
@@ -453,101 +655,15 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             return prediction.startsWith(lowerWord) ? prediction : "the";
         }
     }
-
-    private View getCurrentKeyboardView() {
-        switch (currentKeyboardLayout) {
-            case KEYBOARD_NUMBERS:
-                Log.d(TAG, "getCurrentKeyboardView: Returning numbers view");
-                return numbersView;
-            case KEYBOARD_SYMBOLS:
-                Log.d(TAG, "getCurrentKeyboardView: Returning symbols view");
-                return symbolsView;
-            case KEYBOARD_LETTERS:
-            default:
-                Log.d(TAG, "getCurrentKeyboardView: Returning letters view");
-                return lettersView;
-        }
-    }
-
-    private void switchKeyboardLayout(int layout) {
-        Log.d(TAG, "switchKeyboardLayout: Switching to layout: " + layout);
-        resetLayoutState();
-        if (currentKeyboardLayout == layout) {
-            return;
-        }
-        currentKeyboardLayout = layout;
-        if (keyboardView != null && keyboardView.getParent() != null) {
-            ((ViewGroup) keyboardView.getParent()).removeView(keyboardView);
-        }
-        keyboardView = getCurrentKeyboardView();
-
-        LinearLayout container = new LinearLayout(this);
-        container.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        ));
-        container.setOrientation(LinearLayout.VERTICAL);
-        if (layout == KEYBOARD_NUMBERS) { // Always add number row when switching to numbers
-            View numberRow = createNumberRow();
-            if (numberRow != null) {
-                container.addView(numberRow);
-                Log.d(TAG, "switchKeyboardLayout: Added number row to container");
-            }
-        } else if (showNumberRow) { // Only add number row for letters/symbols if toggled on
-            View numberRow = createNumberRow();
-            if (numberRow != null) {
-                container.addView(numberRow);
-            }
-        }
-        container.addView(keyboardView);
-        applyThemeToView(keyboardView);
-        setInputView(container);
-        container.requestLayout();
-    }
-
-    private View createNumberRow() {
-        try {
-            int numberRowLayoutId = getResourceId("number_row", "layout");
-            if (numberRowLayoutId == 0) {
-                Log.e(TAG, "createNumberRow: Could not find number_row resource");
-                return null;
-            }
-            View numberRow = LayoutInflater.from(this).inflate(numberRowLayoutId, null);
-            setNumberRowKeyClickListeners(numberRow);
-            return numberRow;
-        } catch (Exception e) {
-            Log.e(TAG, "createNumberRow: Error creating number row", e);
-            return null;
-        }
-    }
-
-    private void setNumberRowKeyClickListeners(View numberRow) {
-        try {
-            for (int i = 0; i <= 9; i++) {
-                int resId = getResources().getIdentifier("key_" + i, "id", getPackageName());
-                setButtonClickListener(numberRow, resId);
-            }
-            Log.d(TAG, "setNumberRowKeyClickListeners: Listeners set successfully");
-        } catch (Exception e) {
-            Log.e(TAG, "setNumberRowKeyClickListeners: Error setting listeners", e);
-        }
-    }
-
     private void removeAllViews(ViewGroup viewGroup) {
         if (viewGroup != null) {
             viewGroup.removeAllViews();
         }
     }
-
-    private int getResourceId(String name, String type) {
-        try {
-            return getResources().getIdentifier(name, type, getPackageName());
-        } catch (Exception e) {
-            Log.e(TAG, "getResourceId: Error getting resource ID for " + name, e);
-            return 0;
-        }
+    private void resetLayoutState() {
+        isCapsLockOn = false;
+        isSymbolsShown = false;
     }
-
     private void setLettersKeyClickListeners() {
         try {
             setButtonClickListenerWithLongPress(lettersView, getResourceId("key_q", "id"), "q", "qQ");
@@ -589,7 +705,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "setLettersKeyClickListeners: Error setting listeners", e);
         }
     }
-
     private void setButtonClickListenerWithLongPress(View parentView, int buttonId, String baseChar, String accentedChars) {
         try {
             if (buttonId == 0) return;
@@ -613,25 +728,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "setButtonClickListenerWithLongPress: Error setting listener for button ID: " + buttonId, e);
         }
     }
-
-    private void updateKeyboardLayout() {
-        try {
-            if (lettersView != null && lettersView instanceof ViewGroup) {
-                ViewGroup parent = (ViewGroup) lettersView;
-                if (parent.getChildCount() > 0) {
-                    View numberRowContainer = parent.getChildAt(0);
-                    if (numberRowContainer != null) {
-                        Log.d(TAG, "updateKeyboardLayout: Setting number row visibility: " + (showNumberRow ? "VISIBLE" : "GONE"));
-                        numberRowContainer.setVisibility(showNumberRow ? View.VISIBLE : View.GONE);
-                    }
-                }
-            }
-            switchKeyboardLayout(currentKeyboardLayout);
-        } catch (Exception e) {
-            Log.e(TAG, "updateKeyboardLayout: Error updating keyboard layout", e);
-        }
-    }
-
     private void loadSettings() {
         try {
             SharedPreferences prefs = getSharedPreferences("KeyboardPrefs", Context.MODE_PRIVATE);
@@ -653,7 +749,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "loadSettings: Error loading settings", e);
         }
     }
-
     private void showAccentedCharactersPopup(String baseChar, String accentedChars) {
         if (!isAccentedCharactersEnabled()) {
             Log.d(TAG, "Accented characters disabled");
@@ -714,11 +809,9 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             }
         }
     }
-
     private boolean isAccentedCharactersEnabled() {
         return accentedCharacters && longPressAccents;
     }
-
     private void findAndSetTPLButtonListener(View parentView) {
         try {
             if (parentView instanceof ViewGroup) {
@@ -740,105 +833,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "findAndSetTPLButtonListener: Error finding TPL button", e);
         }
     }
-
-    private void setNumbersKeyClickListeners() {
-        try {
-            // Set listeners for number keys
-            for (int i = 0; i <= 9; i++) {
-                int resId = getResources().getIdentifier("key_" + i, "id", getPackageName());
-                setButtonClickListener(numbersView, resId);
-            }
-
-            // Set listeners for symbol keys in the numbers layout
-            setButtonClickListener(numbersView, getResourceId("key_at", "id"));
-            setButtonClickListener(numbersView, getResourceId("key_hash", "id"));
-            setButtonClickListener(numbersView, getResourceId("key_dollar_num", "id"));
-            setButtonClickListener(numbersView, getResourceId("key_percent_num", "id"));
-            setButtonClickListener(numbersView, getResourceId("key_ampersand_num", "id"));
-            setButtonClickListener(numbersView, getResourceId("key_minus_num", "id"));
-            setButtonClickListener(numbersView, getResourceId("key_plus_num", "id"));
-            setButtonClickListener(numbersView, getResourceId("key_left_paren_num", "id"));
-            setButtonClickListener(numbersView, getResourceId("key_right_paren_num", "id"));
-            setButtonClickListener(numbersView, getResourceId("key_exclamation_num", "id"));
-            setButtonClickListener(numbersView, getResourceId("key_asterisk_num", "id"));
-            setButtonClickListener(numbersView, getResourceId("key_quote_num", "id"));
-            setButtonClickListener(numbersView, getResourceId("key_colon_num", "id"));
-            setButtonClickListener(numbersView, getResourceId("key_semicolon_num", "id"));
-            setButtonClickListener(numbersView, getResourceId("key_slash_num", "id"));
-            setButtonClickListener(numbersView, getResourceId("key_question_num", "id"));
-            setButtonClickListener(numbersView, getResourceId("key_comma_num", "id"));
-            setButtonClickListener(numbersView, getResourceId("key_period_num", "id"));
-
-            // Add listener for the ABC key
-            Button abcButton = numbersView.findViewById(getResourceId("key_abc", "id"));
-            if (abcButton != null) {
-                abcButton.setOnClickListener(v -> switchKeyboardLayout(KEYBOARD_LETTERS));
-            }
-
-            // Add listener for the symbols key
-            Button symbolsButton = numbersView.findViewById(getResourceId("key_symbols", "id"));
-            if (symbolsButton != null) {
-                symbolsButton.setOnClickListener(v -> switchKeyboardLayout(KEYBOARD_SYMBOLS));
-            }
-
-            // Add listeners for space, backspace, enter
-            setButtonClickListener(numbersView, getResourceId("key_space_num", "id"));
-            setButtonClickListener(numbersView, getResourceId("key_backspace_num", "id"));
-            setButtonClickListener(numbersView, getResourceId("key_enter_num", "id"));
-
-            Log.d(TAG, "setNumbersKeyClickListeners: Listeners set successfully");
-        } catch (Exception e) {
-            Log.e(TAG, "setNumbersKeyClickListeners: Error setting listeners", e);
-        }
-    }
-
-    private void setSymbolsKeyClickListeners() {
-        try {
-            setButtonClickListener(symbolsView, getResourceId("key_tilde", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_grave", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_exclamation", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_at_sym", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_hash_sym", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_dollar", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_percent", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_caret", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_ampersand", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_asterisk", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_left_paren", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_right_paren", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_underscore", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_plus", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_minus", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_equals", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_left_brace", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_right_brace", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_left_bracket", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_right_bracket", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_backslash", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_pipe", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_colon", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_semicolon", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_quote", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_double_quote", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_less_than", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_greater_than", "id"));
-            Button abcButton = symbolsView.findViewById(getResourceId("key_abc_sym", "id"));
-            if (abcButton != null) {
-                abcButton.setOnClickListener(v -> switchKeyboardLayout(KEYBOARD_LETTERS));
-            }
-            Button numbersButton = symbolsView.findViewById(getResourceId("key_123", "id"));
-            if (numbersButton != null) {
-                numbersButton.setOnClickListener(v -> switchKeyboardLayout(KEYBOARD_NUMBERS));
-            }
-            setButtonClickListener(symbolsView, getResourceId("key_space_sym", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_backspace_sym", "id"));
-            setButtonClickListener(symbolsView, getResourceId("key_enter_sym", "id"));
-            Log.d(TAG, "setSymbolsKeyClickListeners: Listeners set successfully");
-        } catch (Exception e) {
-            Log.e(TAG, "setSymbolsKeyClickListeners: Error setting listeners", e);
-        }
-    }
-
     private void loadTemplates() {
         try {
             List<TemplateModel> loadedTemplates = new ArrayList<>();
@@ -868,7 +862,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "loadTemplates: Unexpected error loading templates", e);
         }
     }
-
     private void loadActiveTemplateId() {
         try {
             SharedPreferences prefs = getSharedPreferences("TemplatePrefs", Context.MODE_PRIVATE);
@@ -879,7 +872,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             activeTemplateId = "";
         }
     }
-
     private void saveActiveTemplateId() {
         try {
             SharedPreferences prefs = getSharedPreferences("TemplatePrefs", Context.MODE_PRIVATE);
@@ -891,7 +883,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "saveActiveTemplateId: Error saving active template ID", e);
         }
     }
-
     private void applyBackgroundToView(View view) {
         if (view == null) return;
         try {
@@ -928,7 +919,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "applyBackgroundToView: Error applying background", e);
         }
     }
-
     private void applyThemeToKeysInView(View keyboardView) {
         try {
             if (keyboardView instanceof ViewGroup) {
@@ -947,7 +937,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "applyThemeToKeysInView: Error applying theme to keys", e);
         }
     }
-
     private boolean isSpecialKey(Button button) {
         try {
             String id = getResources().getResourceEntryName(button.getId());
@@ -964,7 +953,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             }
         }
     }
-
     private void applyThemeToButton(Button button, boolean isSpecial) {
         try {
             if (isSpecial) {
@@ -978,7 +966,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "applyThemeToButton: Error applying theme to button", e);
         }
     }
-
     private void setButtonClickListener(View parentView, int buttonId) {
         try {
             if (buttonId == 0) return;
@@ -995,7 +982,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "setButtonClickListener: Error setting listener for button ID: " + buttonId, e);
         }
     }
-
     private void setBackspaceLongPressListener(Button backspaceButton) {
         final Handler handler = new Handler();
         final Runnable backspaceRunnable = new Runnable() {
@@ -1020,7 +1006,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             return false;
         });
     }
-
     private void refreshTheme() {
         Log.d(TAG, "refreshTheme: Refreshing theme");
         try {
@@ -1042,7 +1027,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "refreshTheme: Error refreshing theme", e);
         }
     }
-
     private void applyTheme() {
         Log.d(TAG, "applyTheme: Applying theme to all views");
         try {
@@ -1053,7 +1037,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "applyTheme: Error applying theme", e);
         }
     }
-
     private void applyThemeToView(View keyboardView) {
         if (keyboardView == null) {
             Log.e(TAG, "applyThemeToView: View is null");
@@ -1100,7 +1083,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "applyThemeToView: Error applying theme", e);
         }
     }
-
     private void showTemplatePopup() {
         Log.d(TAG, "showTemplatePopup: Attempting to show template popup");
 
@@ -1208,7 +1190,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             }
         }
     }
-
     private void updateTemplatePopup() {
         if (!isTemplatePopupShowing || templateGridAdapter == null || templateGridView == null) {
             return;
@@ -1225,7 +1206,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "updateTemplatePopup: Error updating template popup", e);
         }
     }
-
     private void hideTemplatePopup() {
         if (templatePopupView != null && isTemplatePopupShowing) {
             try {
@@ -1239,7 +1219,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             }
         }
     }
-
     private void insertTemplate(TemplateModel template) {
         try {
             InputConnection inputConnection = getCurrentInputConnection();
@@ -1256,7 +1235,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "insertTemplate: Error inserting template", e);
         }
     }
-
     private void updateKeyPressStats() {
         try {
             SharedPreferences prefs = getSharedPreferences("KeyboardPrefs", Context.MODE_PRIVATE);
@@ -1269,7 +1247,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "updateKeyPressStats: Error updating key press stats", e);
         }
     }
-
     private void insertActiveTemplate(InputConnection inputConnection) {
         if (activeTemplateId.isEmpty() || inputConnection == null) {
             return;
@@ -1290,7 +1267,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "insertActiveTemplate: Error inserting active template", e);
         }
     }
-
     private void updateKeyboardCase() {
         try {
             updateKeyCase(lettersView, getResourceId("key_q", "id"), "Q");
@@ -1323,7 +1299,6 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             Log.e(TAG, "updateKeyboardCase: Error updating keyboard case", e);
         }
     }
-
     private void updateKeyCase(View parentView, int keyId, String upperCaseText) {
         try {
             if (keyId == 0) return;
