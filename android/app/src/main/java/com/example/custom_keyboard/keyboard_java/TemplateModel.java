@@ -1,4 +1,4 @@
-package com.example.custom_keyboard.keyboard_java;
+package keyboard.swift.app;
 
 public class TemplateModel {
     public String id;

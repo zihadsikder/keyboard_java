@@ -27,7 +27,7 @@ class KeyboardPreferences {
     private let keyboardHeightRatio: CGFloat = 0.25
 
     init() {
-      guard let defaults = UserDefaults(suiteName: "group.com.example.custom_keyboard") else {
+      guard let defaults = UserDefaults(suiteName: "group.keyboard.swift.app") else {
           fatalError("Failed to initialize UserDefaults with App Group")
       }
         self.defaults = defaults

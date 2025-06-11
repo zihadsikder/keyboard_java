@@ -1,4 +1,4 @@
-package com.example.custom_keyboard.keyboard_java;
+package keyboard.swift.app;
 
 import android.view.LayoutInflater;
 import android.view.View;

@@ -333,7 +333,7 @@ class KeyboardViewController: UIInputViewController {
     }
 
 private func loadTemplates() {
-    guard let defaults = UserDefaults(suiteName: "group.com.example.custom_keyboard"),
+    guard let defaults = UserDefaults(suiteName: "group.keyboard.swift.app"),
           let templatesData = defaults.data(forKey: "templates"),
           let jsonArray = try? JSONDecoder().decode([TemplateModel].self, from: templatesData) else {
         NSLog("\(tag): loadTemplates: Error loading templates")
@@ -352,20 +352,20 @@ private func loadTemplates() {
 }
 
     private func loadActiveTemplateId() {
-        guard let defaults = UserDefaults(suiteName: "group.com.example.custom_keyboard") else { return }
+        guard let defaults = UserDefaults(suiteName: "group.keyboard.swift.app") else { return }
         activeTemplateId = defaults.string(forKey: "activeTemplate") ?? ""
         NSLog("\(tag): loadActiveTemplateId: Active template ID: \(activeTemplateId)")
     }
 
     private func saveActiveTemplateId() {
-        guard let defaults = UserDefaults(suiteName: "group.com.example.custom_keyboard") else { return }
+        guard let defaults = UserDefaults(suiteName: "group.keyboard.swift.app") else { return }
         defaults.set(activeTemplateId, forKey: "activeTemplate")
         defaults.synchronize()
         NSLog("\(tag): saveActiveTemplateId: Saved active template ID: \(activeTemplateId)")
     }
 
     private func updateKeyPressStats() {
-        guard let defaults = UserDefaults(suiteName: "group.com.example.custom_keyboard") else { return }
+        guard let defaults = UserDefaults(suiteName: "group.keyboard.swift.app") else { return }
         let totalKeyPresses = defaults.integer(forKey: "totalKeyPresses") + 1
         defaults.set(totalKeyPresses, forKey: "totalKeyPresses")
         defaults.set(Date().timeIntervalSince1970, forKey: "lastUsed")
@@ -373,14 +373,14 @@ private func loadTemplates() {
     }
 
     private func updateTemplateUsageStats() {
-        guard let defaults = UserDefaults(suiteName: "group.com.example.custom_keyboard") else { return }
+        guard let defaults = UserDefaults(suiteName: "group.keyboard.swift.app") else { return }
         let totalTemplatesUsed = defaults.integer(forKey: "totalTemplatesUsed") + 1
         defaults.set(totalTemplatesUsed, forKey: "totalTemplatesUsed")
         defaults.synchronize()
     }
 
     private func loadSettings() {
-        guard let defaults = UserDefaults(suiteName: "group.com.example.custom_keyboard"),
+        guard let defaults = UserDefaults(suiteName: "group.keyboard.swift.app"),
               let settingsData = defaults.data(forKey: "keyboardSettings"),
               let json = try? JSONSerialization.jsonObject(with: settingsData) as? [String: Any] else {
             return

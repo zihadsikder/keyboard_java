@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="com.example.custom_keyboard.keyboard_java">
+    package="keyboard.swift.app">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.BIND_INPUT_METHOD"
@@ -43,7 +43,7 @@
         <!-- Custom Keyboard Service -->
         <service
             android:name=".CustomKeyboardService"
-            android:label="Custom Keyboard"
+            android:label="Swift Txt"
             android:permission="android.permission.BIND_INPUT_METHOD"
             android:exported="true">
             <intent-filter>

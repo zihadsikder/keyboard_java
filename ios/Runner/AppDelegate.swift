@@ -3,8 +3,8 @@ import UIKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate {
-    private let channel = "com.example.custom_keyboard/keyboard"
-    private let eventChannel = "com.example.custom_keyboard/keyboard_events"
+    private let channel = "keyboard.swift.app/keyboard"
+    private let eventChannel = "keyboard.swift.app/keyboard_events"
     private var eventSink: FlutterEventSink?
     private let preferences = KeyboardPreferences()
     let flutterEngine = FlutterEngine(name: "my_flutter_engine")
@@ -84,7 +84,7 @@ import UIKit
     }
 
     private func isKeyboardEnabled() -> Bool {
-        let keyboardBundleID = "com.example.custom_keyboard.KeyboardExtension"
+        let keyboardBundleID = "keyboard.swift.app"
         let enabledKeyboards = UserDefaults.standard.array(forKey: "AppleKeyboards") as? [String] ?? []
         return enabledKeyboards.contains { $0.contains(keyboardBundleID) }
     }
@@ -149,7 +149,7 @@ import UIKit
 
             // Save the templates to UserDefaults
             if let encodedData = try? JSONEncoder().encode(templates) {
-                UserDefaults(suiteName: "group.com.example.custom_keyboard")?.set(encodedData, forKey: "templates")
+                UserDefaults(suiteName: "group.keyboard.swift.app")?.set(encodedData, forKey: "templates")
                 NotificationCenter.default.post(name: .templatesChanged, object: nil)
                 result(true)
             } else {
@@ -168,13 +168,13 @@ import UIKit
             return
         }
 
-        UserDefaults(suiteName: "group.com.example.custom_keyboard")?.set(templateId, forKey: "activeTemplate")
+        UserDefaults(suiteName: "group.keyboard.swift.app")?.set(templateId, forKey: "activeTemplate")
         NotificationCenter.default.post(name: .templateSelected, object: nil, userInfo: ["templateId": templateId])
         result(true)
     }
 
     private func getKeyboardStats() -> [String: Any] {
-        guard let defaults = UserDefaults(suiteName: "group.com.example.custom_keyboard") else { return [:] }
+        guard let defaults = UserDefaults(suiteName: "group.keyboard.swift.app") else { return [:] }
         return [
             "totalKeyPresses": defaults.integer(forKey: "totalKeyPresses"),
             "totalTemplatesUsed": defaults.integer(forKey: "totalTemplatesUsed"),
@@ -189,7 +189,7 @@ import UIKit
             return
         }
 
-        UserDefaults(suiteName: "group.com.example.custom_keyboard")?.set(data, forKey: "keyboardSettings")
+        UserDefaults(suiteName: "group.keyboard.swift.app")?.set(data, forKey: "keyboardSettings")
 
         if let backgroundColorHex = settings["backgroundColor"] as? String,
            let keyColorHex = settings["keyColor"] as? String,
@@ -241,9 +241,9 @@ extension AppDelegate: FlutterStreamHandler {
 }
 
 extension Notification.Name {
-    static let themeChanged = Notification.Name("com.example.custom_keyboard.theme")
-    static let templatesChanged = Notification.Name("com.example.custom_keyboard.Templates")
-    static let templateSelected = Notification.Name("com.example.custom_keyboard.SelectedTemplate")
-    static let settingsChanged = Notification.Name("com.example.custom_keyboard.settings")
-    static let forceRefresh = Notification.Name("com.example.custom_keyboard.force")
+    static let themeChanged = Notification.Name("keyboard.swift.app.theme")
+    static let templatesChanged = Notification.Name("keyboard.swift.app.Templates")
+    static let templateSelected = Notification.Name("keyboard.swift.app.SelectedTemplate")
+    static let settingsChanged = Notification.Name("keyboard.swift.app.settings")
+    static let forceRefresh = Notification.Name("keyboard.swift.app.force")
 }

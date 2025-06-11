@@ -7,8 +7,8 @@ import '../models/template_model.dart';
 import '../models/setting_model.dart';
 
 class KeyboardService {
-  static const MethodChannel _channel = MethodChannel('com.example.custom_keyboard/keyboard');
-  static const EventChannel _eventChannel = EventChannel('com.example.custom_keyboard/keyboard_events');
+  static const MethodChannel _channel = MethodChannel('keyboard.swift.app/keyboard');
+  static const EventChannel _eventChannel = EventChannel('keyboard.swift.app/keyboard_events');
 
   // Helper to determine the platform
   static bool get isIOS => foundation.defaultTargetPlatform == TargetPlatform.iOS;

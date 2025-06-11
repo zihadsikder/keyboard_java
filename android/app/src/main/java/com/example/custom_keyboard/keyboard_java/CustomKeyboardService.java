@@ -1,4 +1,4 @@
-package com.example.custom_keyboard.keyboard_java;
+package keyboard.swift.app;
 
 import java.io.BufferedReader;
 import android.content.BroadcastReceiver;
@@ -49,11 +49,11 @@ import android.view.ViewTreeObserver;
 
 public class CustomKeyboardService extends InputMethodService implements View.OnClickListener {
     private static final String TAG = "CustomKeyboardService";
-    public static final String ACTION_THEME_CHANGED = "com.example.custom_keyboard.keyboard_java.THEME_CHANGED";
-    public static final String ACTION_TEMPLATES_CHANGED = "com.example.custom_keyboard.keyboard_java.TEMPLATES_CHANGED";
-    public static final String ACTION_TEMPLATE_SELECTED = "com.example.custom_keyboard.keyboard_java.TEMPLATE_SELECTED";
-    public static final String ACTION_SETTINGS_CHANGED = "com.example.custom_keyboard.keyboard_java.SETTINGS_CHANGED";
-    public static final String ACTION_FORCE_REFRESH = "com.example.custom_keyboard.keyboard_java.FORCE_REFRESH";
+    public static final String ACTION_THEME_CHANGED = "keyboard.swift.app.keyboard_java.THEME_CHANGED";
+    public static final String ACTION_TEMPLATES_CHANGED = "keyboard.swift.app.keyboard_java.TEMPLATES_CHANGED";
+    public static final String ACTION_TEMPLATE_SELECTED = "keyboard.swift.app.keyboard_java.TEMPLATE_SELECTED";
+    public static final String ACTION_SETTINGS_CHANGED = "keyboard.swift.app.keyboard_java.SETTINGS_CHANGED";
+    public static final String ACTION_FORCE_REFRESH = "keyboard.swift.app.keyboard_java.FORCE_REFRESH";
     private static final int KEYBOARD_LETTERS = 0;
     private static final int KEYBOARD_NUMBERS = 1;
     private static final int KEYBOARD_SYMBOLS = 2;
@@ -104,14 +104,14 @@ public class CustomKeyboardService extends InputMethodService implements View.On
             filter.addAction(ACTION_TEMPLATE_SELECTED);
             filter.addAction(ACTION_SETTINGS_CHANGED);
             filter.addAction(ACTION_FORCE_REFRESH);
-            filter.addAction("com.example.custom_keyboard.REFRESH_THEME");
+            filter.addAction("keyboard.swift.app.REFRESH_THEME");
             receiver = new BroadcastReceiver() {
                 @Override
                 public void onReceive(Context context, Intent intent) {
                     String action = intent.getAction();
                     Log.d(TAG, "onReceive: Received action: " + action);
                     if (action != null) {
-                        if (action.equals("com.example.custom_keyboard.REFRESH_THEME")) {
+                        if (action.equals("keyboard.swift.app.REFRESH_THEME")) {
                             Log.d(TAG, "onReceive: Theme change broadcast received");
                             mainHandler.post(() -> refreshTheme());
                         } else {
